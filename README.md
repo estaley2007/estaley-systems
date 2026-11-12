@@ -1,4 +1,4 @@
-# [your name]: Systems Analysis and Design project
+# Emily Staley: Systems Analysis and Design project
 
 ## Context
 

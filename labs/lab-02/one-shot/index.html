@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Problem Tracker</title>
+<style>
+  :root {
+    --bg: #f5f6f8; --panel: #ffffff; --text: #1d2330; --muted: #5d6677;
+    --border: #d9dde5; --accent: #2f5bd3; --accent-text: #ffffff;
+    --danger: #c0392b; --shadow: 0 1px 3px rgba(0,0,0,.08);
+    --open: #2f5bd3; --progress: #b7791f; --resolved: #2f855a; --closed: #6b7280;
+    --low: #6b7280; --medium: #2f5bd3; --high: #b7791f; --critical: #c0392b;
+  }
+  [data-theme="dark"] {
+    --bg: #14171d; --panel: #1d2129; --text: #e6e9ef; --muted: #9aa3b2;
+    --border: #2e3440; --accent: #6b8cff; --accent-text: #0b0d12;
+    --danger: #ff6b5b; --shadow: none;
+    --open: #6b8cff; --progress: #e0a84a; --resolved: #5ec48a; --closed: #9aa3b2;
+    --low: #9aa3b2; --medium: #6b8cff; --high: #e0a84a; --critical: #ff6b5b;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+         background: var(--bg); color: var(--text); line-height: 1.45; }
+  header { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between;
+           padding: 16px 20px; background: var(--panel); border-bottom: 1px solid var(--border); }
+  header h1 { margin: 0; font-size: 1.3rem; }
+  .header-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  main { max-width: 1100px; margin: 0 auto; padding: 20px 16px 60px; }
+  button, .btn { font: inherit; padding: 8px 14px; border-radius: 6px; border: 1px solid var(--border);
+                 background: var(--panel); color: var(--text); cursor: pointer; }
+  button:hover { border-color: var(--accent); }
+  button.primary { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
+  button.danger { color: var(--danger); }
+  button.small { padding: 4px 10px; font-size: .85rem; }
+  input, select, textarea { font: inherit; padding: 8px 10px; border-radius: 6px; border: 1px solid var(--border);
+                            background: var(--bg); color: var(--text); width: 100%; }
+  textarea { min-height: 90px; resize: vertical; }
+  label { display: block; font-size: .85rem; color: var(--muted); margin-bottom: 4px; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; margin-bottom: 20px; }
+  .stat { background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 12px 14px; box-shadow: var(--shadow); }
+  .stat .num { font-size: 1.6rem; font-weight: 700; }
+  .stat .lbl { font-size: .8rem; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+
+  .toolbar { display: grid; grid-template-columns: 2fr repeat(4, 1fr); gap: 10px; margin-bottom: 16px; }
+  @media (max-width: 760px) { .toolbar { grid-template-columns: 1fr 1fr; } .toolbar .search { grid-column: 1 / -1; } }
+
+  .list { display: flex; flex-direction: column; gap: 10px; }
+  .card { background: var(--panel); border: 1px solid var(--border); border-left: 4px solid var(--border);
+          border-radius: 8px; padding: 14px 16px; box-shadow: var(--shadow); }
+  .card.p-low { border-left-color: var(--low); } .card.p-medium { border-left-color: var(--medium); }
+  .card.p-high { border-left-color: var(--high); } .card.p-critical { border-left-color: var(--critical); }
+  .card-top { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; flex-wrap: wrap; }
+  .card h3 { margin: 0 0 4px; font-size: 1.05rem; cursor: pointer; }
+  .card h3:hover { color: var(--accent); }
+  .meta { font-size: .82rem; color: var(--muted); display: flex; gap: 10px; flex-wrap: wrap; }
+  .badges { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+  .badge { font-size: .75rem; padding: 2px 8px; border-radius: 999px; border: 1px solid currentColor; font-weight: 600; }
+  .s-open { color: var(--open); } .s-in-progress { color: var(--progress); }
+  .s-resolved { color: var(--resolved); } .s-closed { color: var(--closed); }
+  .b-low { color: var(--low); } .b-medium { color: var(--medium); } .b-high { color: var(--high); } .b-critical { color: var(--critical); }
+  .tag { color: var(--muted); }
+  .card-actions { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+  .card-actions select { width: auto; padding: 4px 8px; font-size: .85rem; }
+  .overdue { color: var(--danger); font-weight: 600; }
+  .empty { text-align: center; padding: 40px; color: var(--muted); background: var(--panel);
+           border: 1px dashed var(--border); border-radius: 8px; }
+
+  dialog { border: 1px solid var(--border); border-radius: 10px; padding: 0; background: var(--panel);
+           color: var(--text); width: min(640px, 94vw); max-height: 90vh; }
+  dialog::backdrop { background: rgba(0,0,0,.45); }
+  .dlg-head { padding: 14px 18px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+  .dlg-head h2 { margin: 0; font-size: 1.1rem; }
+  .dlg-body { padding: 16px 18px; display: grid; gap: 12px; }
+  .dlg-foot { padding: 12px 18px; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; gap: 8px; }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  @media (max-width: 520px) { .row2 { grid-template-columns: 1fr; } }
+  .error { color: var(--danger); font-size: .85rem; min-height: 1em; }
+  .desc { white-space: pre-wrap; background: var(--bg); padding: 10px 12px; border-radius: 6px; }
+  .comments { display: grid; gap: 8px; }
+  .comment { background: var(--bg); border-radius: 6px; padding: 8px 12px; }
+  .comment .when { font-size: .75rem; color: var(--muted); }
+  .history { font-size: .82rem; color: var(--muted); margin: 0; padding-left: 18px; }
+  .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: var(--text); color: var(--bg);
+           padding: 10px 16px; border-radius: 6px; opacity: 0; transition: opacity .2s; pointer-events: none; }
+  .toast.show { opacity: 1; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+</style>
+</head>
+<body>
+<header>
+  <h1>Problem Tracker</h1>
+  <div class="header-actions">
+    <button class="primary" id="newBtn">+ New problem</button>
+    <button id="exportBtn" title="Download all problems as a JSON file">Export</button>
+    <button id="importBtn" title="Load problems from a JSON file">Import</button>
+    <input type="file" id="importFile" accept="application/json" hidden>
+    <button id="themeBtn" aria-label="Toggle dark mode">Dark mode</button>
+  </div>
+</header>
+
+<main>
+  <section class="stats" id="stats" aria-label="Summary"></section>
+
+  <section class="toolbar" aria-label="Search and filters">
+    <div class="search">
+      <label for="search">Search</label>
+      <input id="search" type="search" placeholder="Title, description, tags, reporter…">
+    </div>
+    <div>
+      <label for="fStatus">Status</label>
+      <select id="fStatus"><option value="">All</option></select>
+    </div>
+    <div>
+      <label for="fPriority">Priority</label>
+      <select id="fPriority"><option value="">All</option></select>
+    </div>
+    <div>
+      <label for="fCategory">Category</label>
+      <select id="fCategory"><option value="">All</option></select>
+    </div>
+    <div>
+      <label for="sortBy">Sort by</label>
+      <select id="sortBy">
+        <option value="newest">Newest first</option>
+        <option value="oldest">Oldest first</option>
+        <option value="priority">Priority (high → low)</option>
+        <option value="due">Due date (soonest)</option>
+        <option value="updated">Recently updated</option>
+        <option value="title">Title (A → Z)</option>
+      </select>
+    </div>
+  </section>
+
+  <p class="meta" id="resultCount" aria-live="polite"></p>
+  <section class="list" id="list"></section>
+</main>
+
+<!-- Create / edit dialog -->
+<dialog id="formDlg">
+  <form id="problemForm" method="dialog" novalidate>
+    <div class="dlg-head"><h2 id="formTitle">New problem</h2>
+      <button type="button" class="small" data-close aria-label="Close">✕</button></div>
+    <div class="dlg-body">
+      <div>
+        <label for="title">Title *</label>
+        <input id="title" maxlength="120" required>
+      </div>
+      <div>
+        <label for="description">Description</label>
+        <textarea id="description" placeholder="What happened? Steps to reproduce? What did you expect?"></textarea>
+      </div>
+      <div class="row2">
+        <div><label for="category">Category</label>
+          <input id="category" list="categoryList" placeholder="e.g. Bug, Facilities, IT">
+          <datalist id="categoryList"></datalist></div>
+        <div><label for="priority">Priority</label><select id="priority"></select></div>
+      </div>
+      <div class="row2">
+        <div><label for="status">Status</label><select id="status"></select></div>
+        <div><label for="dueDate">Due date</label><input id="dueDate" type="date"></div>
+      </div>
+      <div class="row2">
+        <div><label for="reporter">Reported by</label><input id="reporter" placeholder="Name or role"></div>
+        <div><label for="assignee">Assigned to</label><input id="assignee" placeholder="Name or role"></div>
+      </div>
+      <div>
+        <label for="tags">Tags (comma separated)</label>
+        <input id="tags" placeholder="login, mobile, urgent">
+      </div>
+      <p class="error" id="formError" role="alert"></p>
+    </div>
+    <div class="dlg-foot">
+      <button type="button" data-close>Cancel</button>
+      <button type="submit" class="primary">Save</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Detail dialog -->
+<dialog id="detailDlg">
+  <div class="dlg-head"><h2 id="dTitle"></h2>
+    <button type="button" class="small" data-close aria-label="Close">✕</button></div>
+  <div class="dlg-body" id="dBody"></div>
+  <div class="dlg-foot">
+    <button type="button" class="danger" id="dDelete">Delete</button>
+    <button type="button" id="dEdit">Edit</button>
+    <button type="button" class="primary" data-close>Done</button>
+  </div>
+</dialog>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+// ---------- Constants ----------
+const STORAGE_KEY = 'problemTracker.v1';
+const THEME_KEY = 'problemTracker.theme';
+const STATUSES = ['open', 'in-progress', 'resolved', 'closed'];
+const STATUS_LABEL = { 'open': 'Open', 'in-progress': 'In progress', 'resolved': 'Resolved', 'closed': 'Closed' };
+const PRIORITIES = ['low', 'medium', 'high', 'critical'];
+const PRIORITY_RANK = { low: 1, medium: 2, high: 3, critical: 4 };
+const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+
+// ---------- State ----------
+let problems = load();
+let editingId = null;   // id being edited in the form, or null for "new"
+let viewingId = null;   // id shown in the detail dialog
+
+// ---------- Storage ----------
+function load() {
+  try {
+    const data = JSON.parse(localStorage.getItem(STORAGE_KEY));
+    return Array.isArray(data) ? data : [];
+  } catch { return []; }
+}
+function save() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(problems)); }
+  catch (e) { toast('Could not save — browser storage may be full or blocked.'); }
+}
+
+// ---------- Helpers ----------
+const $ = sel => document.querySelector(sel);
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const now = () => new Date().toISOString();
+// Escape user text before putting it into HTML, so typing <script> can't run code.
+function esc(str) {
+  return String(str ?? '').replace(/[&<>"']/g, c =>
+    ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+function fmtDate(iso) { return iso ? new Date(iso).toLocaleString() : ''; }
+function fmtDay(ymd) { return ymd ? new Date(ymd + 'T00:00:00').toLocaleDateString() : ''; }
+function isOverdue(p) {
+  if (!p.dueDate || p.status === 'resolved' || p.status === 'closed') return false;
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  return new Date(p.dueDate + 'T00:00:00') < today;
+}
+function toast(msg) {
+  const t = $('#toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('show'), 2200);
+}
+function fillSelect(sel, values, labelFn, keepFirst = true) {
+  const first = keepFirst ? sel.querySelector('option') : null;
+  sel.innerHTML = '';
+  if (first) sel.appendChild(first);
+  values.forEach(v => sel.insertAdjacentHTML('beforeend', `<option value="${esc(v)}">${esc(labelFn(v))}</option>`));
+}
+
+// ---------- CRUD ----------
+function addHistory(p, text) { (p.history ||= []).push({ at: now(), text }); }
+
+function createProblem(fields) {
+  const p = { id: uid(), createdAt: now(), updatedAt: now(), comments: [], history: [], ...fields };
+  addHistory(p, 'Created');
+  problems.push(p); save(); render();
+  toast('Problem added');
+}
+function updateProblem(id, fields) {
+  const p = problems.find(x => x.id === id); if (!p) return;
+  const changes = [];
+  for (const k of Object.keys(fields)) {
+    if (JSON.stringify(p[k] ?? '') !== JSON.stringify(fields[k] ?? '')) changes.push(k);
+  }
+  if (fields.status && fields.status !== p.status)
+    addHistory(p, `Status: ${STATUS_LABEL[p.status]} → ${STATUS_LABEL[fields.status]}`);
+  else if (changes.length) addHistory(p, 'Edited: ' + changes.join(', '));
+  Object.assign(p, fields, { updatedAt: now() });
+  if (fields.status === 'resolved' && !p.resolvedAt) p.resolvedAt = now();
+  if (fields.status && fields.status !== 'resolved' && fields.status !== 'closed') delete p.resolvedAt;
+  save(); render();
+}
+function deleteProblem(id) {
+  const p = problems.find(x => x.id === id); if (!p) return;
+  if (!confirm(`Delete "${p.title}"? This cannot be undone.`)) return false;
+  problems = problems.filter(x => x.id !== id); save(); render();
+  toast('Problem deleted');
+  return true;
+}
+function addComment(id, text) {
+  const p = problems.find(x => x.id === id); if (!p) return;
+  p.comments.push({ id: uid(), at: now(), text });
+  p.updatedAt = now(); save(); render();
+}
+function deleteComment(id, commentId) {
+  const p = problems.find(x => x.id === id); if (!p) return;
+  p.comments = p.comments.filter(c => c.id !== commentId);
+  save(); render();
+}
+
+// ---------- Filtering & sorting ----------
+function visibleProblems() {
+  const q = $('#search').value.trim().toLowerCase();
+  const fs = $('#fStatus').value, fp = $('#fPriority').value, fc = $('#fCategory').value;
+  let list = problems.filter(p => {
+    if (fs && p.status !== fs) return false;
+    if (fp && p.priority !== fp) return false;
+    if (fc && p.category !== fc) return false;
+    if (q) {
+      const hay = [p.title, p.description, p.category, p.reporter, p.assignee, (p.tags || []).join(' ')]
+        .join(' ').toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+  const sort = $('#sortBy').value;
+  const cmp = {
+    newest: (a, b) => b.createdAt.localeCompare(a.createdAt),
+    oldest: (a, b) => a.createdAt.localeCompare(b.createdAt),
+    updated: (a, b) => b.updatedAt.localeCompare(a.updatedAt),
+    title: (a, b) => a.title.localeCompare(b.title),
+    priority: (a, b) => PRIORITY_RANK[b.priority] - PRIORITY_RANK[a.priority] || b.createdAt.localeCompare(a.createdAt),
+    due: (a, b) => (a.dueDate || '9999').localeCompare(b.dueDate || '9999'),
+  }[sort];
+  return list.sort(cmp);
+}
+
+// ---------- Rendering ----------
+function render() {
+  renderStats();
+  renderCategoryOptions();
+  renderList();
+  if (viewingId && $('#detailDlg').open) renderDetail();
+}
+
+function renderStats() {
+  const count = s => problems.filter(p => p.status === s).length;
+  const overdue = problems.filter(isOverdue).length;
+  const critical = problems.filter(p => p.priority === 'critical' && !['resolved', 'closed'].includes(p.status)).length;
+  const items = [
+    ['Total', problems.length], ['Open', count('open')], ['In progress', count('in-progress')],
+    ['Resolved', count('resolved')], ['Closed', count('closed')],
+    ['Overdue', overdue], ['Critical (active)', critical],
+  ];
+  $('#stats').innerHTML = items.map(([l, n]) =>
+    `<div class="stat"><div class="num">${n}</div><div class="lbl">${l}</div></div>`).join('');
+}
+
+function renderCategoryOptions() {
+  const cats = [...new Set(problems.map(p => p.category).filter(Boolean))].sort();
+  const sel = $('#fCategory'), current = sel.value;
+  fillSelect(sel, cats, c => c);
+  sel.value = cats.includes(current) ? current : '';
+  $('#categoryList').innerHTML = cats.map(c => `<option value="${esc(c)}">`).join('');
+}
+
+function renderList() {
+  const list = visibleProblems();
+  $('#resultCount').textContent = problems.length
+    ? `Showing ${list.length} of ${problems.length} problem${problems.length === 1 ? '' : 's'}` : '';
+  if (!problems.length) {
+    $('#list').innerHTML = `<div class="empty">No problems yet. Click <strong>+ New problem</strong> to log the first one.</div>`;
+    return;
+  }
+  if (!list.length) {
+    $('#list').innerHTML = `<div class="empty">No problems match your search or filters.</div>`;
+    return;
+  }
+  $('#list').innerHTML = list.map(p => `
+    <article class="card p-${p.priority}">
+      <div class="card-top">
+        <div>
+          <h3 data-view="${p.id}" tabindex="0" role="button">${esc(p.title)}</h3>
+          <div class="meta">
+            ${p.category ? `<span>${esc(p.category)}</span>` : ''}
+            ${p.assignee ? `<span>Assigned: ${esc(p.assignee)}</span>` : ''}
+            <span>Created ${fmtDate(p.createdAt)}</span>
+            ${p.dueDate ? `<span class="${isOverdue(p) ? 'overdue' : ''}">Due ${fmtDay(p.dueDate)}${isOverdue(p) ? ' (overdue)' : ''}</span>` : ''}
+            ${p.comments.length ? `<span>💬 ${p.comments.length}</span>` : ''}
+          </div>
+        </div>
+        <div class="card-actions">
+          <label class="sr-only" for="st-${p.id}">Status</label>
+          <select id="st-${p.id}" data-status="${p.id}">
+            ${STATUSES.map(s => `<option value="${s}" ${s === p.status ? 'selected' : ''}>${STATUS_LABEL[s]}</option>`).join('')}
+          </select>
+          <button class="small" data-edit="${p.id}">Edit</button>
+          <button class="small danger" data-delete="${p.id}">Delete</button>
+        </div>
+      </div>
+      <div class="badges">
+        <span class="badge s-${p.status}">${STATUS_LABEL[p.status]}</span>
+        <span class="badge b-${p.priority}">${cap(p.priority)}</span>
+        ${(p.tags || []).map(t => `<span class="badge tag">#${esc(t)}</span>`).join('')}
+      </div>
+    </article>`).join('');
+}
+
+function renderDetail() {
+  const p = problems.find(x => x.id === viewingId);
+  if (!p) { $('#detailDlg').close(); return; }
+  $('#dTitle').textContent = p.title;
+  $('#dBody').innerHTML = `
+    <div class="badges" style="margin:0">
+      <span class="badge s-${p.status}">${STATUS_LABEL[p.status]}</span>
+      <span class="badge b-${p.priority}">${cap(p.priority)}</span>
+      ${(p.tags || []).map(t => `<span class="badge tag">#${esc(t)}</span>`).join('')}
+    </div>
+    <div class="desc">${p.description ? esc(p.description) : '<em>No description.</em>'}</div>
+    <div class="row2 meta">
+      <div><strong>Category:</strong> ${esc(p.category) || '—'}</div>
+      <div><strong>Due:</strong> <span class="${isOverdue(p) ? 'overdue' : ''}">${fmtDay(p.dueDate) || '—'}</span></div>
+      <div><strong>Reported by:</strong> ${esc(p.reporter) || '—'}</div>
+      <div><strong>Assigned to:</strong> ${esc(p.assignee) || '—'}</div>
+      <div><strong>Created:</strong> ${fmtDate(p.createdAt)}</div>
+      <div><strong>Updated:</strong> ${fmtDate(p.updatedAt)}</div>
+      ${p.resolvedAt ? `<div><strong>Resolved:</strong> ${fmtDate(p.resolvedAt)}</div>` : ''}
+    </div>
+    <h3 style="margin:8px 0 0;font-size:1rem">Comments (${p.comments.length})</h3>
+    <div class="comments">
+      ${p.comments.map(c => `
+        <div class="comment">
+          <div class="when">${fmtDate(c.at)}
+            <button class="small danger" style="float:right" data-del-comment="${c.id}">Remove</button></div>
+          <div style="white-space:pre-wrap">${esc(c.text)}</div>
+        </div>`).join('') || '<p class="meta" style="margin:0">No comments yet.</p>'}
+    </div>
+    <form id="commentForm" style="display:grid;gap:8px">
+      <label for="commentText" class="sr-only">Add a comment</label>
+      <textarea id="commentText" placeholder="Add an update or note…" style="min-height:60px"></textarea>
+      <div><button type="submit" class="small primary">Add comment</button></div>
+    </form>
+    <details><summary class="meta">History (${(p.history || []).length})</summary>
+      <ul class="history">${(p.history || []).slice().reverse()
+        .map(h => `<li>${fmtDate(h.at)} — ${esc(h.text)}</li>`).join('')}</ul>
+    </details>`;
+}
+
+// ---------- Form ----------
+function openForm(id = null) {
+  editingId = id;
+  const p = id ? problems.find(x => x.id === id) : null;
+  $('#formTitle').textContent = p ? 'Edit problem' : 'New problem';
+  $('#title').value = p?.title || '';
+  $('#description').value = p?.description || '';
+  $('#category').value = p?.category || '';
+  $('#priority').value = p?.priority || 'medium';
+  $('#status').value = p?.status || 'open';
+  $('#dueDate').value = p?.dueDate || '';
+  $('#reporter').value = p?.reporter || '';
+  $('#assignee').value = p?.assignee || '';
+  $('#tags').value = (p?.tags || []).join(', ');
+  $('#formError').textContent = '';
+  $('#formDlg').showModal();
+  $('#title').focus();
+}
+
+$('#problemForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const title = $('#title').value.trim();
+  if (!title) { $('#formError').textContent = 'Please enter a title.'; $('#title').focus(); return; }
+  const fields = {
+    title,
+    description: $('#description').value.trim(),
+    category: $('#category').value.trim(),
+    priority: $('#priority').value,
+    status: $('#status').value,
+    dueDate: $('#dueDate').value,
+    reporter: $('#reporter').value.trim(),
+    assignee: $('#assignee').value.trim(),
+    tags: [...new Set($('#tags').value.split(',').map(t => t.trim()).filter(Boolean))],
+  };
+  if (editingId) { updateProblem(editingId, fields); toast('Changes saved'); }
+  else createProblem(fields);
+  $('#formDlg').close();
+});
+
+// ---------- Event wiring ----------
+document.querySelectorAll('[data-close]').forEach(b =>
+  b.addEventListener('click', () => b.closest('dialog').close()));
+
+$('#newBtn').addEventListener('click', () => openForm());
+['#search', '#fStatus', '#fPriority', '#fCategory', '#sortBy'].forEach(s =>
+  $(s).addEventListener('input', renderList));
+
+// One listener on the list handles every card's buttons ("event delegation").
+$('#list').addEventListener('click', e => {
+  const t = e.target;
+  if (t.dataset.view) { viewingId = t.dataset.view; renderDetail(); $('#detailDlg').showModal(); }
+  if (t.dataset.edit) openForm(t.dataset.edit);
+  if (t.dataset.delete) deleteProblem(t.dataset.delete);
+});
+$('#list').addEventListener('keydown', e => {
+  if (e.target.dataset.view && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); e.target.click(); }
+});
+$('#list').addEventListener('change', e => {
+  const id = e.target.dataset.status;
+  if (id) { updateProblem(id, { status: e.target.value }); toast('Status updated'); }
+});
+
+$('#detailDlg').addEventListener('submit', e => {
+  if (e.target.id !== 'commentForm') return;
+  e.preventDefault();
+  const text = $('#commentText').value.trim();
+  if (text) addComment(viewingId, text);
+});
+$('#detailDlg').addEventListener('click', e => {
+  const cid = e.target.dataset.delComment;
+  if (cid && confirm('Remove this comment?')) deleteComment(viewingId, cid);
+});
+$('#dEdit').addEventListener('click', () => { $('#detailDlg').close(); openForm(viewingId); });
+$('#dDelete').addEventListener('click', () => { if (deleteProblem(viewingId)) $('#detailDlg').close(); });
+
+// Export / import
+$('#exportBtn').addEventListener('click', () => {
+  const blob = new Blob([JSON.stringify(problems, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `problems-${new Date().toISOString().slice(0, 10)}.json`;
+  a.click(); URL.revokeObjectURL(a.href);
+});
+$('#importBtn').addEventListener('click', () => $('#importFile').click());
+$('#importFile').addEventListener('change', async e => {
+  const file = e.target.files[0]; e.target.value = '';
+  if (!file) return;
+  try {
+    const data = JSON.parse(await file.text());
+    if (!Array.isArray(data)) throw new Error();
+    const valid = data.filter(p => p && typeof p.title === 'string' && p.id).map(p => ({
+      comments: [], history: [], tags: [], createdAt: now(), updatedAt: now(),
+      ...p,
+      status: STATUSES.includes(p.status) ? p.status : 'open',
+      priority: PRIORITIES.includes(p.priority) ? p.priority : 'medium',
+    }));
+    const replace = problems.length && confirm(
+      `Import ${valid.length} problem(s).\n\nOK = replace your current list\nCancel = merge with your current list`);
+    if (replace) problems = valid;
+    else {
+      const ids = new Set(problems.map(p => p.id));
+      problems.push(...valid.filter(p => !ids.has(p.id)));
+    }
+    save(); render(); toast(`Imported ${valid.length} problem(s)`);
+  } catch { toast('That file is not a valid problem-tracker export.'); }
+});
+
+// Theme
+function applyTheme(t) {
+  document.documentElement.dataset.theme = t;
+  $('#themeBtn').textContent = t === 'dark' ? 'Light mode' : 'Dark mode';
+}
+$('#themeBtn').addEventListener('click', () => {
+  const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+  try { localStorage.setItem(THEME_KEY, next); } catch {}
+  applyTheme(next);
+});
+
+// Keyboard shortcut: "n" opens the new-problem form (when not typing in a field)
+document.addEventListener('keydown', e => {
+  if (e.key === 'n' && !e.metaKey && !e.ctrlKey && !document.querySelector('dialog[open]')
+      && !['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) {
+    e.preventDefault(); openForm();
+  }
+});
+
+// ---------- Init ----------
+fillSelect($('#fStatus'), STATUSES, s => STATUS_LABEL[s]);
+fillSelect($('#fPriority'), PRIORITIES, cap);
+fillSelect($('#priority'), PRIORITIES, cap, false);
+fillSelect($('#status'), STATUSES, s => STATUS_LABEL[s], false);
+let savedTheme = null;
+try { savedTheme = localStorage.getItem(THEME_KEY); } catch {}
+applyTheme(savedTheme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
+render();
+</script>
+</body>
+</html>

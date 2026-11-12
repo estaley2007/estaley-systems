@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Problem Tracker</title>
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #f4f5f7;
+      color: #222;
+      margin: 0;
+      padding: 24px 16px;
+    }
+
+    main {
+      max-width: 640px;
+      margin: 0 auto;
+    }
+
+    h1 { margin-top: 0; }
+
+    form {
+      background: white;
+      padding: 16px;
+      border-radius: 8px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    label { font-weight: 600; }
+
+    input, textarea, select {
+      font: inherit;
+      padding: 8px;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+    }
+
+    textarea { min-height: 80px; resize: vertical; }
+
+    button {
+      font: inherit;
+      padding: 10px;
+      border: none;
+      border-radius: 4px;
+      background: #2f5bea;
+      color: white;
+      cursor: pointer;
+    }
+
+    button:hover { background: #2448c4; }
+
+    #problem-list {
+      list-style: none;
+      padding: 0;
+      margin-top: 24px;
+    }
+
+    .problem {
+      background: white;
+      padding: 12px 16px;
+      border-radius: 8px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+      margin-bottom: 12px;
+    }
+
+    .problem h3 { margin: 0 0 4px; }
+
+    .problem p {
+      margin: 0 0 8px;
+      white-space: pre-wrap; /* keep line breaks the user typed */
+    }
+
+    .problem time { font-size: 0.85em; color: #666; }
+
+    .problem .link {
+      display: inline-block;
+      margin: 0 0 8px;
+      color: #2f5bea;
+      word-break: break-all; /* long URLs wrap instead of overflowing */
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 0.8em;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      margin-right: 8px;
+    }
+
+    .badge.daily   { background: #fde2e1; color: #a1251b; }
+    .badge.weekly  { background: #fff0d6; color: #8a5300; }
+    .badge.monthly { background: #e1ecfd; color: #1c4fa1; }
+    .badge.rarely  { background: #e9ecef; color: #495057; }
+
+    /* Status badges. Prefixed with "status-" so they can't clash with frequency names. */
+    .badge.status-open        { background: #e1f5e8; color: #1e7a3c; }
+    .badge.status-in-progress { background: #f0e6fd; color: #6a2fb5; }
+    .badge.status-solved      { background: #e9ecef; color: #495057; }
+
+    .status-control {
+      display: block;
+      margin-top: 8px;
+      font-weight: normal;
+      font-size: 0.9em;
+    }
+
+    .status-control select { padding: 4px; margin-left: 4px; }
+
+    /* Solved problems fade so open ones stand out. */
+    .problem.solved { opacity: 0.6; }
+    .problem.solved h3 { text-decoration: line-through; }
+
+    #status-filter {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    /* Override the big blue default button style for the filter pills. */
+    #status-filter button {
+      padding: 4px 12px;
+      border: 1px solid #2f5bea;
+      border-radius: 999px;
+      background: white;
+      color: #2f5bea;
+    }
+
+    #status-filter button:hover { background: #e1ecfd; }
+
+    #status-filter button[aria-pressed="true"] {
+      background: #2f5bea;
+      color: white;
+    }
+
+    #search-box {
+      margin-top: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    #empty-message { color: #666; font-style: italic; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Problem Tracker</h1>
+
+    <form id="problem-form">
+      <label for="title">Title</label>
+      <input id="title" type="text" required placeholder="e.g. Printer jammed again">
+
+      <label for="description">Description</label>
+      <textarea id="description" placeholder="What happened? Where?"></textarea>
+
+      <label for="link">Link (optional)</label>
+      <input id="link" type="url" placeholder="https://docs.google.com/…">
+
+      <label for="frequency">How often does this happen?</label>
+      <select id="frequency" required>
+        <option value="">Choose how often…</option>
+        <option value="daily">Daily</option>
+        <option value="weekly">Weekly</option>
+        <option value="monthly">Monthly</option>
+        <option value="rarely">Rarely</option>
+      </select>
+
+      <button type="submit">Add problem</button>
+    </form>
+
+    <div id="search-box">
+      <label for="search">Search by title</label>
+      <input id="search" type="search" placeholder="e.g. printer">
+
+      <div id="status-filter" role="group" aria-label="Filter by status">
+        <button type="button" data-status="all" aria-pressed="true">All</button>
+        <button type="button" data-status="open" aria-pressed="false">Open</button>
+        <button type="button" data-status="in-progress" aria-pressed="false">In progress</button>
+        <button type="button" data-status="solved" aria-pressed="false">Solved</button>
+      </div>
+    </div>
+
+    <p id="empty-message">No problems yet. Add one above.</p>
+    <ul id="problem-list"></ul>
+  </main>
+
+  <script>
+    // The key under which the list is saved in localStorage.
+    const STORAGE_KEY = "problems";
+
+    // Load saved problems (or start with an empty list).
+    function loadProblems() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+      } catch {
+        return []; // saved data was missing or unreadable
+      }
+    }
+
+    // Save the whole list back to localStorage as text.
+    function saveProblems() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(problems));
+    }
+
+    let problems = loadProblems();
+
+    const form = document.getElementById("problem-form");
+    const titleInput = document.getElementById("title");
+    const descriptionInput = document.getElementById("description");
+    const frequencyInput = document.getElementById("frequency");
+    const linkInput = document.getElementById("link");
+
+    // Return the URL only if it's a normal web address (http or https).
+    // Anything else, like "javascript:...", could run code when clicked.
+    function safeUrl(text) {
+      try {
+        const url = new URL(text);
+        return url.protocol === "http:" || url.protocol === "https:" ? url : null;
+      } catch {
+        return null; // not a valid URL at all
+      }
+    }
+
+    // Display text for each saved frequency value.
+    const FREQUENCY_LABELS = {
+      daily: "Daily",
+      weekly: "Weekly",
+      monthly: "Monthly",
+      rarely: "Rarely",
+    };
+
+    // Display text for each saved status value.
+    const STATUS_LABELS = {
+      "open": "Open",
+      "in-progress": "In progress",
+      "solved": "Solved",
+    };
+
+    // Problems saved before status existed don't have one, so treat them as open.
+    function statusOf(problem) {
+      return problem.status || "open";
+    }
+    const list = document.getElementById("problem-list");
+    const emptyMessage = document.getElementById("empty-message");
+    const searchInput = document.getElementById("search");
+
+    // Re-draw the list on every keystroke in the search box.
+    searchInput.addEventListener("input", render);
+
+    // Which status to show: "all", "open", "in-progress", or "solved".
+    // Not saved, so a page reload shows everything again.
+    let statusFilter = "all";
+    const filterButtons = document.querySelectorAll("#status-filter button");
+
+    for (const button of filterButtons) {
+      button.addEventListener("click", () => {
+        statusFilter = button.dataset.status;
+        // Highlight only the clicked button.
+        for (const other of filterButtons) {
+          other.setAttribute("aria-pressed", other === button ? "true" : "false");
+        }
+        render();
+      });
+    }
+
+    // Rebuild the list on the page from the `problems` array.
+    function render() {
+      list.innerHTML = "";
+
+      // Keep only problems whose title contains the search text.
+      // Lowercasing both sides makes "Printer" match "printer".
+      const query = searchInput.value.trim().toLowerCase();
+      // A problem must pass BOTH the search and the status filter.
+      const matches = problems.filter((problem) =>
+        problem.title.toLowerCase().includes(query) &&
+        (statusFilter === "all" || statusOf(problem) === statusFilter)
+      );
+
+      if (problems.length === 0) {
+        emptyMessage.textContent = "No problems yet. Add one above.";
+      } else if (matches.length === 0) {
+        emptyMessage.textContent = "No problems match your search or filter.";
+      }
+      emptyMessage.hidden = matches.length > 0;
+
+      // Newest first.
+      for (const problem of [...matches].reverse()) {
+        const status = statusOf(problem);
+
+        const item = document.createElement("li");
+        item.className = "problem";
+        if (status === "solved") item.classList.add("solved");
+
+        const heading = document.createElement("h3");
+        heading.textContent = problem.title;
+
+        const description = document.createElement("p");
+        description.textContent = problem.description;
+
+        const time = document.createElement("time");
+        time.dateTime = problem.createdAt;
+        time.textContent = new Date(problem.createdAt).toLocaleString();
+
+        item.append(heading);
+        if (problem.description) item.append(description);
+
+        const url = problem.link ? safeUrl(problem.link) : null;
+        if (url) {
+          const link = document.createElement("a");
+          link.className = "link";
+          link.href = url.href;
+          link.target = "_blank";             // open in a new tab
+          link.rel = "noopener noreferrer";   // new tab can't control this page
+          link.title = url.href;              // full URL on hover
+          link.textContent = "🔗 " + url.hostname;
+          item.append(link, document.createElement("br"));
+        }
+
+        // Problems saved before frequency existed won't have one.
+        if (FREQUENCY_LABELS[problem.frequency]) {
+          const badge = document.createElement("span");
+          badge.className = "badge " + problem.frequency;
+          badge.textContent = FREQUENCY_LABELS[problem.frequency];
+          item.append(badge);
+        }
+
+        // Status badge, built the same way as the frequency badge.
+        const statusBadge = document.createElement("span");
+        statusBadge.className = "badge status-" + status;
+        statusBadge.textContent = STATUS_LABELS[status];
+        item.append(statusBadge);
+
+        item.append(time);
+
+        // Dropdown for changing this problem's status.
+        const statusLabel = document.createElement("label");
+        statusLabel.className = "status-control";
+        statusLabel.textContent = "Status:";
+
+        const statusSelect = document.createElement("select");
+        statusSelect.setAttribute("aria-label", "Status for " + problem.title);
+        for (const [value, text] of Object.entries(STATUS_LABELS)) {
+          statusSelect.append(new Option(text, value));
+        }
+        statusSelect.value = status;
+
+        statusSelect.addEventListener("change", () => {
+          problem.status = statusSelect.value; // `problem` is the real object in `problems`
+          saveProblems();
+          render(); // redraw so the badge and filter update
+        });
+
+        statusLabel.append(statusSelect);
+        item.append(statusLabel);
+
+        list.append(item);
+      }
+    }
+
+    form.addEventListener("submit", (event) => {
+      event.preventDefault(); // stop the page from reloading
+
+      const title = titleInput.value.trim();
+      if (!title) return;
+
+      const linkText = linkInput.value.trim();
+      if (linkText && !safeUrl(linkText)) {
+        alert("Links must start with http:// or https://");
+        linkInput.focus();
+        return;
+      }
+
+      problems.push({
+        id: crypto.randomUUID(),
+        title: title,
+        description: descriptionInput.value.trim(),
+        frequency: frequencyInput.value,
+        link: linkText,
+        status: "open", // every new problem starts open
+        createdAt: new Date().toISOString(),
+      });
+
+      saveProblems();
+      render();
+      form.reset();
+      titleInput.focus();
+    });
+
+    render();
+  </script>
+</body>
+</html>

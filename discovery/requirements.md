@@ -1,38 +1,76 @@
-# Requirements (first draft)
+# Requirements: Movie night picker
 
-## User
+## Problem statement
 
-People deciding what movie or show to watch, either alone or as a group (for example, a family on a movie night).
+People who stream movies and shows spend 10–15 minutes deciding what to watch, often several times a week (interviews 1 and 2). When nothing stands out, they settle on something random or rewatch something familiar; both people interviewed ended up on a rewatch (interviews 1 and 2). Choosing is harder in a group, because everyone has to agree on one thing (interview 1). The cost is time spent scrolling instead of watching, and watching something they didn't really choose.
 
-## Problem
+## Job to be done
 
-Choosing takes 10–15 minutes (interviews 1 and 2). Without a good option, users settle on something random or rewatch a familiar show; both interviewees described a rewatch. In a group it is harder, because everyone has to agree on one thing (interview 1).
+When I'm sitting down to watch something, alone or with my family, I want to quickly get a few good options that are on the services I already pay for, so I can spend my time watching instead of scrolling.
+
+## Users and stakeholders
+
+| Role | Who (initials or title) | What they need from the system |
+|---|---|---|
+| Primary user | Parent who picks for the family (interview 1) | A short list of options the whole family can agree on |
+| Primary user | College student watching alone (interview 2) | A fast way to find something new instead of rewatching |
+| Stakeholder (affected) | Other family members watching together | A say in what gets picked |
+
+**Not for:** People who already know what they want to watch, or who want detailed reviews and ratings before choosing.
+
+## Persona
+
+**Dana, 48, parent.** Watches TV most evenings, sometimes alone and sometimes with the family. Pays for a few streaming services. Her goal is to start something good within a few minutes. Her frustration is scrolling for 10–15 minutes and then rewatching an old favorite anyway, and it's even harder when the family has to agree. Current tools: the streaming apps' own home screens.
+
+## Current process (as-is)
+
+1. Open a streaming app (for example, Netflix).
+2. Scroll through the home screen and categories.
+3. If nothing stands out, try another app or keep scrolling.
+4. With family: suggest options out loud until everyone agrees.
+5. After 10–15 minutes, settle on something random or rewatch a familiar show.
+
+## Journey map
+
+```mermaid
+journey
+  title Picking something to watch tonight
+  section Starting
+    Sit down and open a streaming app: 4: User
+  section Searching
+    Scroll the home screen: 2: User
+    Switch apps or keep scrolling: 1: User
+    Ask the family what they want: 2: User, Family
+  section Deciding
+    Give up and rewatch something familiar: 2: User
+    Start watching: 4: User, Family
+```
 
 ## Functional requirements
 
-| ID | The system must… | Source |
-|----|------------------|--------|
-| R1 | Let the user select which streaming services they have. | Interview 2 (pays for Netflix) |
-| R2 | Let the user type what they are in the mood for (genre, plot, mood, or anything else). | Interview 1 (no good way to narrow choices); interview 2 (prefers typing) |
-| R3 | Show 10 suggestions based on that description. | Interviews 1 and 2 (settle on random picks or rewatches) |
-| R4 | Only suggest titles available on the services the user selected. | Assumption, to check with users |
-| R5 | Let several people add what they want in one session. | Interview 1 (family has to agree on one thing) |
+| ID | The system shall... | Priority (Must / Should / Could / Won't) | Source |
+|---|---|---|---|
+| FR-1 | Let the user select the streaming services they have. | Must | Interview 2 (pays for Netflix) |
+| FR-2 | Let the user type what they are in the mood for (genre, plot, mood, or anything else). | Must | Interview 2 (prefers typing) |
+| FR-3 | Show 10 suggestions based on what the user typed. | Must | Interviews 1 and 2 (settle on random picks or rewatches) |
+| FR-4 | Only suggest titles available on the services the user selected. | Should | Assumption, to check in interview 3 |
+| FR-5 | Let several people add what they want in one session. | Should | Interview 1 (family has to agree on one thing) |
+| FR-6 | Include shows as well as movies. | Could | Interviews 1 and 2 (both talked about shows) |
+| FR-7 | Let users talk for 2 minutes instead of typing. | Won't (this sprint) | Interview 2 (prefers typing) |
 
 ## Non-functional requirements
 
-| ID | Requirement | Source |
-|----|-------------|--------|
-| N1 | Getting suggestions takes less time than the current 10–15 minutes. Target: under 3 minutes. | Interviews 1 and 2 |
-| N2 | Works in a web browser with no account needed for the first version. | Assumption, to check with users |
+| ID | Category (usability, security, performance, privacy, cost) | Requirement | Source |
+|---|---|---|---|
+| NFR-1 | Usability | A user gets suggestions in under 3 minutes from opening the app, faster than the current 10–15. | Interviews 1 and 2 |
+| NFR-2 | Privacy | The app does not require an account or store what users type. | Assumption |
+| NFR-3 | Cost | The app is free for users; any AI API cost stays within a student budget. | Assumption |
 
-## Out of scope for Sprint 1
+## Riskiest assumption
 
-- Voice input (2 minutes of talking). Planned for later; typed input first.
-- User accounts, watch history, ratings.
+Users will actually pick one of the app's suggestions instead of going back to scrolling or rewatching. If the suggestions don't beat their habit, the app is pointless. **Test this week:** ask my mom what she's in the mood for, then hand her 10 suggestions I get from an AI chat by hand, and see whether she picks one and watches it.
 
-## Open questions
+## MVP scope
 
-- Should suggestions include shows as well as movies? (Both interviewees talked about shows.)
-- Would a group rather talk out loud or each type their own preferences? (Interview 2 prefers typing, at least when watching alone.)
-- Should the app help users find something new, or is a good rewatch sometimes what they want? (Both interviewees rewatched.)
-- How should the app handle people in a group who want opposite things?
+**In:** FR-1, FR-2, FR-3 (pick services, type what you want, get 10 suggestions).
+**Out:** FR-4 and FR-5 until the basic flow works; FR-6 until I know whether users want shows; FR-7 (voice) because interview 2 preferred typing and it's the hardest part to build.

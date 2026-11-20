@@ -1,6 +1,6 @@
 # Synthesis
 
-Source: problem interview notes (names removed), pasted 2026-11-19.
+Source: problem interview notes (names removed), pasted 2026-11-19. Draft written by an AI from my notes, then checked by me.
 
 Evidence ladder: **said** = opinion or claim, **did** = something they actually did, **paid** = something they spent money or real time on.
 

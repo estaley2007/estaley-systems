@@ -14,7 +14,7 @@ flowchart TD
     HasService -->|No| NoService["Show: Pick at least one service.<br/>S1-AC4"]
     NoService -->|Back to service list| Services
 
-    HasService -->|Yes| TextBox["Text box: what are you in the mood for?<br/>S2-AC1"]
+    HasService -->|Yes| TextBox["Text box: what are you in the mood for?<br/>Notice: Don't enter personal information. Your text is sent to Google's AI.<br/>S2-AC1, S2-AC6"]
     TextBox -->|Submits text| IsEmpty{"Empty or only spaces?"}
     IsEmpty -->|Yes| EmptyText["No AI request. Show: Tell us what you're in the mood for.<br/>S2-AC4"]
     EmptyText -->|Back to text box| TextBox

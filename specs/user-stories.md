@@ -30,6 +30,7 @@ Acceptance criteria use EARS format (Easy Approach to Requirements Syntax): **WH
 - **S2-AC3:** WHEN the user submits text, THE SYSTEM SHALL NOT save that text to a database or application log (NFR-2).
 - **S2-AC4 (goes wrong):** WHEN the user submits an empty box or only spaces, THE SYSTEM SHALL NOT request suggestions and SHALL show the message "Tell us what you're in the mood for."
 - **S2-AC5 (goes wrong):** WHEN the user submits more than 500 characters, THE SYSTEM SHALL NOT request suggestions and SHALL tell the user the 500-character limit, keeping their text in the box (NFR-3).
+- **S2-AC6:** WHEN the system shows the text box, THE SYSTEM SHALL show the notice "Don't enter personal information. Your text is sent to Google's AI." on the same screen, before the user submits (NFR-2).
 
 ## S3: Get 10 suggestions
 

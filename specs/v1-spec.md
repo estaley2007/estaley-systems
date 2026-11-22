@@ -50,7 +50,7 @@ The service options are fixed in the app: Netflix, Hulu, Disney+, Prime Video, H
 12. **Message wording:** The over-limit message is "Please keep this to 500 characters. You're at N." with the live count (S2-AC5). The AI error is "We couldn't get suggestions right now. Your choices are still here, so please try again." (S3-AC5).
 13. **Remembering services:** The app asks every time and does not remember services between visits.
 14. **Testing:** V1 has no Vitest or automated tests. The student checks the acceptance criteria by hand after each task.
-15. **Deployment:** The app gets a first Vercel deploy after task 10 so there is a live URL early, and is redeployed at the end. The task list is in [v1-tasks.md](v1-tasks.md).
+15. **Deployment:** The app got its first Vercel deploy after task 10 so there was a live URL early. Vercel is connected to the GitHub repo with Root Directory `app`, so every push to `main` updates the live site at <https://estaley-systems.vercel.app>. The task list is in [v1-tasks.md](v1-tasks.md).
 
 ## Considered and rejected
 

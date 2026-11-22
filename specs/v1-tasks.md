@@ -17,7 +17,7 @@ Task numbers stay the same as the approved plan, so there is no task 2 and the e
 
 ## S2: Type what I'm in the mood for
 
-- [ ] **7. Build the mood screen and privacy notice** (15 min). S2-AC1, S2-AC6. Check: the notice shows before submitting.
+- [x] **7. Build the mood screen and privacy notice** (15 min). S2-AC1, S2-AC6. Check: the notice shows before submitting.
 - [ ] **8. Add a live counter and over-limit message** (20 min). S2-AC5. Check: 501 characters are kept and blocked.
 - [ ] **9. Handle empty text and valid submit** (20 min). S2-AC2, S2-AC4. Check: only spaces shows the error.
 

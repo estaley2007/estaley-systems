@@ -18,6 +18,7 @@ export default function MoviePicker() {
   const [isLoading, setIsLoading] = useState(false);
   const [suggestions, setSuggestions] = useState<Suggestion[]>([]);
   const [hasRequestError, setHasRequestError] = useState(false);
+  const [showNoResults, setShowNoResults] = useState(false);
 
   function toggleService(service: string) {
     setShowServiceError(false);
@@ -38,6 +39,7 @@ export default function MoviePicker() {
 
   function changeMood(text: string) {
     setMoodText(text);
+    setShowNoResults(false);
     if (text.trim() !== "") setShowEmptyError(false);
     if (text.length <= MAX_MOOD_LENGTH) setShowLimitError(false);
   }
@@ -58,9 +60,15 @@ export default function MoviePicker() {
   async function requestSuggestions() {
     setIsLoading(true);
     setHasRequestError(false);
+    setShowNoResults(false);
     setStep(3);
     try {
-      setSuggestions(await getFakeSuggestions());
+      const results = await getFakeSuggestions();
+      setSuggestions(results);
+      if (results.length === 0) {
+        setShowNoResults(true);
+        setStep(2);
+      }
     } catch {
       setSuggestions([]);
       setHasRequestError(true);
@@ -120,9 +128,15 @@ export default function MoviePicker() {
     return (
       <StepLayout
         step={3}
-        title={`Here are ${suggestions.length} ideas`}
+        title={suggestions.length === 1 ? "Here is 1 idea" : `Here are ${suggestions.length} ideas`}
         help={`For “${moodText.trim()}”`}
       >
+        {suggestions.length < 10 && (
+          <p className="mb-3 font-sans text-[15px] font-semibold text-ink">
+            We found {suggestions.length} {suggestions.length === 1 ? "suggestion" : "suggestions"}{" "}
+            instead of 10.
+          </p>
+        )}
         <p className="mb-[18px] rounded-md bg-[#fdf0c8] px-3.5 py-[11px] font-sans text-sm leading-[1.4] text-[#6e4a07]">
           We asked for titles on {serviceNames}, but we have not checked that they are
           available there.
@@ -178,6 +192,11 @@ export default function MoviePicker() {
         >
           {moodText.length} / {MAX_MOOD_LENGTH}
         </p>
+        {showNoResults && (
+          <p role="alert" className="mt-4 font-sans text-[15px] font-semibold text-[#a3261b]">
+            We found 0 suggestions. Try different words.
+          </p>
+        )}
         {showEmptyError && (
           <p role="alert" className="mt-4 font-sans text-[15px] font-semibold text-[#a3261b]">
             Tell us what you&apos;re in the mood for.
@@ -197,7 +216,10 @@ export default function MoviePicker() {
         </button>
         <button
           type="button"
-          onClick={() => setStep(1)}
+          onClick={() => {
+            setShowNoResults(false);
+            setStep(1);
+          }}
           className="mt-4 inline-block cursor-pointer font-sans text-sm text-muted underline"
         >
           ← Change services

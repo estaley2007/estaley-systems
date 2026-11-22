@@ -27,7 +27,7 @@ Task numbers stay the same as the approved plan, so there is no task 2 and the e
 - [x] **10a. First deploy to Vercel** (30 min). Decision 15. Check: the live URL opens and the flow works with fake results.
 - [x] **11. Add the loading state** (15 min). S3-AC1. Check: the indicator appears during the wait.
 - [x] **12. Add the error state and Try again** (20 min). S3-AC5. Check: a fake failure keeps the services and text.
-- [ ] **13. Add the 1–9 and 0 result states** (25 min). S3-AC6. Check: fake 4 and fake 0 behave correctly.
+- [x] **13. Add the 1–9 and 0 result states** (25 min). S3-AC6. Check: fake 4 and fake 0 behave correctly.
 
 ## Real suggestions
 

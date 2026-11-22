@@ -23,6 +23,7 @@ let hasFailedOnce = false;
 // Pretends to wait for the AI so the loading state can be seen.
 // On your own computer only, adding ?fake=error to the address makes the
 // first request fail, so the error screen and Try again can be checked.
+// Adding ?fake=4 (or any single digit, including 0) returns that many titles.
 export async function getFakeSuggestions(): Promise<Suggestion[]> {
   await new Promise((resolve) => setTimeout(resolve, 1500));
 
@@ -31,6 +32,9 @@ export async function getFakeSuggestions(): Promise<Suggestion[]> {
     if (fakeMode === "error" && !hasFailedOnce) {
       hasFailedOnce = true;
       throw new Error("Simulated AI failure");
+    }
+    if (fakeMode !== null && /^\d$/.test(fakeMode)) {
+      return FAKE_SUGGESTIONS.slice(0, Number(fakeMode));
     }
   }
 

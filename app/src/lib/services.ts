@@ -6,4 +6,5 @@ export const SERVICES = [
   "Prime Video",
   "HBO Max",
   "Apple TV",
+  "Paramount+",
 ] as const;

@@ -32,7 +32,7 @@ V1 has no database and no accounts. Everything lives in the browser's memory whi
 | Suggestion | `type` | `movie` or `show` | Required (S3-AC3) |
 | Suggestion | `releaseYear` | number | Required (S3-AC3) |
 
-The service options are fixed in the app: Netflix, Hulu, Disney+, Prime Video, HBO Max, and Apple TV.
+The service options are fixed in the app: Netflix, Hulu, Disney+, Prime Video, HBO Max, Apple TV, and Paramount+.
 
 ## Decisions already made
 

@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import StepLayout from "@/components/StepLayout";
-import { MAX_MOOD_LENGTH } from "@/lib/mood";
+import { MAX_MOOD_LENGTH, MOOD_PHRASES } from "@/lib/mood";
 import { SERVICES } from "@/lib/services";
 import type { Suggestion } from "@/lib/suggestions";
 import { fetchSuggestions } from "@/lib/suggestionsClient";
@@ -43,6 +43,13 @@ export default function MoviePicker() {
     setShowNoResults(false);
     if (text.trim() !== "") setShowEmptyError(false);
     if (text.length <= MAX_MOOD_LENGTH) setShowLimitError(false);
+  }
+
+  // Adds to what is already typed so a click never erases the user's words.
+  function addPhrase(phrase: string) {
+    const current = moodText.trim();
+    if (current.toLowerCase().includes(phrase.toLowerCase())) return;
+    changeMood(current ? `${current}, ${phrase}` : phrase);
   }
 
   function submitMood() {
@@ -179,6 +186,19 @@ export default function MoviePicker() {
         <p className="mb-[18px] rounded-md bg-[#fdf0c8] px-3.5 py-[11px] font-sans text-sm leading-[1.4] text-[#6e4a07]">
           Don&apos;t enter personal information. Your text is sent to Google&apos;s AI.
         </p>
+        <p className="mb-2 font-sans text-sm font-semibold text-muted">Need an idea? Try one:</p>
+        <div className="mb-[18px] flex flex-wrap gap-2">
+          {MOOD_PHRASES.map((phrase) => (
+            <button
+              key={phrase}
+              type="button"
+              onClick={() => addPhrase(phrase)}
+              className="cursor-pointer rounded-full border-[1.5px] border-line bg-white px-3 py-1.5 text-left font-sans text-sm text-ink hover:border-rust hover:bg-[#f7e6da]"
+            >
+              {phrase}
+            </button>
+          ))}
+        </div>
         <textarea
           aria-label="What are you in the mood for?"
           value={moodText}

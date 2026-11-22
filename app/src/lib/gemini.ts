@@ -7,6 +7,9 @@ import { getUsableSuggestions, type Suggestion } from "@/lib/suggestions";
 const GEMINI_MODEL = "gemini-3.6-flash";
 const GEMINI_URL = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent`;
 
+// Stops before the 30-second limit so the app still has time to show the error (S3-AC5).
+const GEMINI_TIMEOUT_MS = 28_000;
+
 // Decision 11: ask for 12 so there are spares if some are not usable.
 const TITLES_TO_REQUEST = 12;
 
@@ -29,32 +32,66 @@ const RESPONSE_SCHEMA = {
   },
 };
 
-// Sends the request to Gemini from the server. Errors never include the typed text.
-export async function getGeminiSuggestions({
-  moodText,
-  selectedServices,
-}: SuggestionRequest): Promise<Suggestion[]> {
-  const apiKey = process.env.GEMINI_API_KEY;
-  if (!apiKey) throw new Error("Gemini is not configured");
+// Local development only: lets Gemini failures be checked without using quota.
+function simulateGemini(mode: string, signal: AbortSignal): Promise<Response> | null {
+  if (mode === "timeout") {
+    return new Promise((_, reject) => {
+      signal.addEventListener("abort", () => reject(signal.reason));
+    });
+  }
+  if (mode === "429" || mode === "503") {
+    return Promise.resolve(new Response("{}", { status: Number(mode) }));
+  }
+  if (mode === "badjson") {
+    return Promise.resolve(
+      Response.json({ candidates: [{ content: { parts: [{ text: "not json" }] } }] }),
+    );
+  }
+  if (mode === "empty") {
+    return Promise.resolve(Response.json({ candidates: [] }));
+  }
+  return null;
+}
 
-  const response = await fetch(GEMINI_URL, {
-    method: "POST",
-    cache: "no-store",
-    headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
-    body: JSON.stringify({
-      systemInstruction: { parts: [{ text: SYSTEM_INSTRUCTION }] },
-      contents: [
-        {
-          role: "user",
-          parts: [{ text: JSON.stringify({ selectedServices, viewerMood: moodText }) }],
+// Sends the request to Gemini from the server. Errors never include the typed text.
+export async function getGeminiSuggestions(
+  { moodText, selectedServices }: SuggestionRequest,
+  testMode: string | null = null,
+): Promise<Suggestion[]> {
+  const signal = AbortSignal.timeout(GEMINI_TIMEOUT_MS);
+
+  let simulated: Promise<Response> | null = null;
+  if (process.env.NODE_ENV === "development" && testMode) {
+    simulated = simulateGemini(testMode, signal);
+  }
+
+  let response: Response;
+  if (simulated) {
+    response = await simulated;
+  } else {
+    const apiKey = process.env.GEMINI_API_KEY;
+    if (!apiKey) throw new Error("Gemini is not configured");
+
+    response = await fetch(GEMINI_URL, {
+      method: "POST",
+      cache: "no-store",
+      signal,
+      headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
+      body: JSON.stringify({
+        systemInstruction: { parts: [{ text: SYSTEM_INSTRUCTION }] },
+        contents: [
+          {
+            role: "user",
+            parts: [{ text: JSON.stringify({ selectedServices, viewerMood: moodText }) }],
+          },
+        ],
+        generationConfig: {
+          responseMimeType: "application/json",
+          responseSchema: RESPONSE_SCHEMA,
         },
-      ],
-      generationConfig: {
-        responseMimeType: "application/json",
-        responseSchema: RESPONSE_SCHEMA,
-      },
-    }),
-  });
+      }),
+    });
+  }
 
   if (!response.ok) throw new Error(`Gemini returned status ${response.status}`);
 

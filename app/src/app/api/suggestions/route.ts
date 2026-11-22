@@ -1,6 +1,9 @@
 import { getGeminiSuggestions } from "@/lib/gemini";
 import { validateSuggestionRequest } from "@/lib/suggestionRequest";
 
+// Lets Vercel run this route for the full 30-second limit (S3-AC5).
+export const maxDuration = 30;
+
 // Enough for 500 characters plus the service list, even with escaped characters.
 const MAX_BODY_LENGTH = 8000;
 
@@ -32,7 +35,12 @@ export async function POST(request: Request) {
   if (!result.ok) return errorResponse(result.error, 400);
 
   try {
-    const suggestions = await getGeminiSuggestions(result.value);
+    // On your own computer only, ?fake=timeout (or 429, 503, badjson, empty) simulates a failure.
+    const testMode =
+      process.env.NODE_ENV === "development"
+        ? new URL(request.url).searchParams.get("fake")
+        : null;
+    const suggestions = await getGeminiSuggestions(result.value, testMode);
     return Response.json({ suggestions });
   } catch {
     return errorResponse("ai_failed", 502);

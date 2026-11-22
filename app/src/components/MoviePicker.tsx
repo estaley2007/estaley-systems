@@ -17,6 +17,7 @@ export default function MoviePicker() {
   const isOverLimit = moodText.length > MAX_MOOD_LENGTH;
   const [isLoading, setIsLoading] = useState(false);
   const [suggestions, setSuggestions] = useState<Suggestion[]>([]);
+  const [hasRequestError, setHasRequestError] = useState(false);
 
   function toggleService(service: string) {
     setShowServiceError(false);
@@ -56,9 +57,16 @@ export default function MoviePicker() {
 
   async function requestSuggestions() {
     setIsLoading(true);
+    setHasRequestError(false);
     setStep(3);
-    setSuggestions(await getFakeSuggestions());
-    setIsLoading(false);
+    try {
+      setSuggestions(await getFakeSuggestions());
+    } catch {
+      setSuggestions([]);
+      setHasRequestError(true);
+    } finally {
+      setIsLoading(false);
+    }
   }
 
   if (step === 3 && isLoading) {
@@ -75,6 +83,31 @@ export default function MoviePicker() {
           />
           Loading your suggestions
         </div>
+      </StepLayout>
+    );
+  }
+
+  if (step === 3 && hasRequestError) {
+    return (
+      <StepLayout step={3} title="Something went wrong" help={`For “${moodText.trim()}”`}>
+        <p role="alert" className="font-sans text-[15px] font-semibold text-[#a3261b]">
+          We couldn&apos;t get suggestions right now. Your choices are still here, so please try
+          again.
+        </p>
+        <button
+          type="button"
+          onClick={() => void requestSuggestions()}
+          className="mt-5 block w-full cursor-pointer rounded-lg bg-rust p-3.5 text-center font-sans text-base font-semibold text-white"
+        >
+          Try again
+        </button>
+        <button
+          type="button"
+          onClick={() => setStep(2)}
+          className="mt-4 inline-block cursor-pointer font-sans text-sm text-muted underline"
+        >
+          ← Try different words
+        </button>
       </StepLayout>
     );
   }

@@ -4,7 +4,8 @@ import { useState } from "react";
 import StepLayout from "@/components/StepLayout";
 import { MAX_MOOD_LENGTH } from "@/lib/mood";
 import { SERVICES } from "@/lib/services";
-import { getFakeSuggestions, type Suggestion } from "@/lib/suggestions";
+import type { Suggestion } from "@/lib/suggestions";
+import { fetchSuggestions } from "@/lib/suggestionsClient";
 
 export default function MoviePicker() {
   // Kept in browser memory only, so it is gone when the page reloads.
@@ -63,7 +64,7 @@ export default function MoviePicker() {
     setShowNoResults(false);
     setStep(3);
     try {
-      const results = await getFakeSuggestions();
+      const results = await fetchSuggestions(moodText, selectedServices);
       setSuggestions(results);
       if (results.length === 0) {
         setShowNoResults(true);
@@ -157,9 +158,6 @@ export default function MoviePicker() {
             </li>
           ))}
         </ol>
-        <p className="mt-4 font-sans text-[13px] text-muted">
-          These are sample titles for now. Real suggestions are coming soon.
-        </p>
         <button
           type="button"
           onClick={() => setStep(2)}

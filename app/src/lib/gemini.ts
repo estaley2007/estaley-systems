@@ -32,8 +32,51 @@ const RESPONSE_SCHEMA = {
   },
 };
 
-// Local development only: lets Gemini failures be checked without using quota.
+// Local development only: sample results for checking the screens without using quota.
+const SAMPLE_TITLES = [
+  { title: "Paddington 2", type: "movie", releaseYear: 2017 },
+  { title: "The Great British Baking Show", type: "show", releaseYear: 2010 },
+  { title: "The Mitchells vs. the Machines", type: "movie", releaseYear: 2021 },
+  { title: "Abbott Elementary", type: "show", releaseYear: 2021 },
+  { title: "School of Rock", type: "movie", releaseYear: 2003 },
+  { title: "Nailed It!", type: "show", releaseYear: 2018 },
+  { title: "The Princess Bride", type: "movie", releaseYear: 1987 },
+  { title: "Hunt for the Wilderpeople", type: "movie", releaseYear: 2016 },
+  { title: "Parks and Recreation", type: "show", releaseYear: 2009 },
+  { title: "Enola Holmes", type: "movie", releaseYear: 2020 },
+  { title: "Extra Title 11", type: "movie", releaseYear: 2011 },
+  { title: "Extra Title 12", type: "show", releaseYear: 2012 },
+];
+
+const MESSY_TITLES = [
+  SAMPLE_TITLES[0],
+  { title: "paddington  2!", type: "movie", releaseYear: 2017 },
+  { title: "   ", type: "movie", releaseYear: 2020 },
+  SAMPLE_TITLES[3],
+  { title: "Serial", type: "podcast", releaseYear: 2014 },
+  SAMPLE_TITLES[4],
+  { title: "Movie From the Future", type: "movie", releaseYear: 3000 },
+  { title: "Movie Before Film", type: "movie", releaseYear: 1700 },
+  { title: "Year As Text", type: "movie", releaseYear: "2017" },
+  null,
+  { type: "show", releaseYear: 2018 },
+  SAMPLE_TITLES[5],
+  { title: "  The Princess Bride  ", type: "movie", releaseYear: 1987 },
+];
+
+function simulatedAnswer(items: unknown[]): Promise<Response> {
+  return Promise.resolve(
+    Response.json({
+      candidates: [{ content: { parts: [{ text: JSON.stringify(items) }] } }],
+    }),
+  );
+}
+
+// Local development only: lets results and failures be checked without using quota.
 function simulateGemini(mode: string, signal: AbortSignal): Promise<Response> | null {
+  if (/^\d$/.test(mode)) return simulatedAnswer(SAMPLE_TITLES.slice(0, Number(mode)));
+  if (mode === "many") return simulatedAnswer(SAMPLE_TITLES);
+  if (mode === "messy") return simulatedAnswer(MESSY_TITLES);
   if (mode === "timeout") {
     return new Promise((_, reject) => {
       signal.addEventListener("abort", () => reject(signal.reason));

@@ -35,7 +35,7 @@ export async function POST(request: Request) {
   if (!result.ok) return errorResponse(result.error, 400);
 
   try {
-    // On your own computer only, ?fake=timeout (or 429, 503, badjson, empty) simulates a failure.
+    // On your own computer only, ?fake=... simulates Gemini results and failures.
     const testMode =
       process.env.NODE_ENV === "development"
         ? new URL(request.url).searchParams.get("fake")

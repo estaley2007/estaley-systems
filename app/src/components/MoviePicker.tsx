@@ -6,13 +6,39 @@ import { SERVICES } from "@/lib/services";
 
 export default function MoviePicker() {
   // Kept in browser memory only, so it is gone when the page reloads.
+  const [step, setStep] = useState<1 | 2>(1);
   const [selectedServices, setSelectedServices] = useState<string[]>([]);
+  const [showServiceError, setShowServiceError] = useState(false);
 
   function toggleService(service: string) {
+    setShowServiceError(false);
     setSelectedServices((current) =>
       current.includes(service)
         ? current.filter((item) => item !== service)
         : [...current, service],
+    );
+  }
+
+  function continueToMood() {
+    if (selectedServices.length === 0) {
+      setShowServiceError(true);
+      return;
+    }
+    setStep(2);
+  }
+
+  if (step === 2) {
+    return (
+      <StepLayout
+        step={2}
+        title="What are you in the mood for?"
+        help="A genre, a plot, a feeling, or anything else."
+      >
+        <textarea
+          aria-label="What are you in the mood for?"
+          className="h-[150px] w-full rounded-lg border-[1.5px] border-line bg-white p-3.5 text-[18px] leading-[1.45]"
+        />
+      </StepLayout>
     );
   }
 
@@ -43,6 +69,18 @@ export default function MoviePicker() {
           );
         })}
       </ul>
+      {showServiceError && (
+        <p role="alert" className="mt-4 font-sans text-[15px] font-semibold text-[#a3261b]">
+          Pick at least one service.
+        </p>
+      )}
+      <button
+        type="button"
+        onClick={continueToMood}
+        className="mt-5 block w-full cursor-pointer rounded-lg bg-rust p-3.5 text-center font-sans text-base font-semibold text-white"
+      >
+        Continue
+      </button>
     </StepLayout>
   );
 }

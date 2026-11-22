@@ -42,4 +42,4 @@ Task numbers stay the same as the approved plan, so there is no task 2 and the e
 - [x] **19. Check that the key and typed text stay private** (15 min). S2-AC3, Decision 9. Check: the key is not in browser files and typed text is not in logs.
 - [x] **20. Walk through every criterion, including phone width** (30 min). All of S1–S3, NFR-1. Check: the checklist passes in under 3 minutes.
 - [x] **21. Redeploy to Vercel and add the key there** (30 min). Decisions 9 and 15. Check: the live URL opens with real suggestions.
-- [ ] **22. Repeat the key checks on the live site** (15 min). S1–S3, NFR-2, NFR-3. Check: the full flow works on the live URL.
+- [x] **22. Repeat the key checks on the live site** (15 min). S1–S3, NFR-2, NFR-3. Check: the full flow works on the live URL.

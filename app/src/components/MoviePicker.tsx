@@ -7,10 +7,11 @@ import { SERVICES } from "@/lib/services";
 
 export default function MoviePicker() {
   // Kept in browser memory only, so it is gone when the page reloads.
-  const [step, setStep] = useState<1 | 2>(1);
+  const [step, setStep] = useState<1 | 2 | 3>(1);
   const [selectedServices, setSelectedServices] = useState<string[]>([]);
   const [showServiceError, setShowServiceError] = useState(false);
   const [moodText, setMoodText] = useState("");
+  const [showEmptyError, setShowEmptyError] = useState(false);
   const [showLimitError, setShowLimitError] = useState(false);
   const isOverLimit = moodText.length > MAX_MOOD_LENGTH;
 
@@ -33,12 +34,39 @@ export default function MoviePicker() {
 
   function changeMood(text: string) {
     setMoodText(text);
+    if (text.trim() !== "") setShowEmptyError(false);
     if (text.length <= MAX_MOOD_LENGTH) setShowLimitError(false);
   }
 
   function submitMood() {
-    if (isOverLimit) setShowLimitError(true);
-    // Task 9 adds the empty-text check and the request for suggestions.
+    if (moodText.trim() === "") {
+      setShowLimitError(false);
+      setShowEmptyError(true);
+      return;
+    }
+    if (isOverLimit) {
+      setShowLimitError(true);
+      return;
+    }
+    setStep(3);
+  }
+
+  if (step === 3) {
+    return (
+      <StepLayout
+        step={3}
+        title="Your suggestions"
+        help="Placeholder: Task 10 shows the results here."
+      >
+        <button
+          type="button"
+          onClick={() => setStep(2)}
+          className="mt-4 inline-block cursor-pointer font-sans text-sm text-muted underline"
+        >
+          ← Try different words
+        </button>
+      </StepLayout>
+    );
   }
 
   if (step === 2) {
@@ -62,6 +90,11 @@ export default function MoviePicker() {
         >
           {moodText.length} / {MAX_MOOD_LENGTH}
         </p>
+        {showEmptyError && (
+          <p role="alert" className="mt-4 font-sans text-[15px] font-semibold text-[#a3261b]">
+            Tell us what you&apos;re in the mood for.
+          </p>
+        )}
         {showLimitError && (
           <p role="alert" className="mt-4 font-sans text-[15px] font-semibold text-[#a3261b]">
             Please keep this to {MAX_MOOD_LENGTH} characters. You&apos;re at {moodText.length}.

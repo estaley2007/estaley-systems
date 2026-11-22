@@ -1,5 +1,5 @@
+import { getGeminiSuggestions } from "@/lib/gemini";
 import { validateSuggestionRequest } from "@/lib/suggestionRequest";
-import { FAKE_SUGGESTIONS, getUsableSuggestions } from "@/lib/suggestions";
 
 // Enough for 500 characters plus the service list, even with escaped characters.
 const MAX_BODY_LENGTH = 8000;
@@ -31,6 +31,10 @@ export async function POST(request: Request) {
   const result = validateSuggestionRequest(body);
   if (!result.ok) return errorResponse(result.error, 400);
 
-  // Task 16 replaces these sample titles with a real Gemini request.
-  return Response.json({ suggestions: getUsableSuggestions(FAKE_SUGGESTIONS) });
+  try {
+    const suggestions = await getGeminiSuggestions(result.value);
+    return Response.json({ suggestions });
+  } catch {
+    return errorResponse("ai_failed", 502);
+  }
 }

@@ -44,6 +44,7 @@ The service options are fixed in the app: Netflix, Hulu, Disney+, Prime Video, H
 6. **Length limit:** Typed input is limited to 500 characters.
 7. **Over-limit text:** The text box must not silently cut off text over 500 characters. It must show the limit and keep the text (S2-AC5), so the hard cap in mockup A must not be copied into the app.
 8. **Privacy:** No account is required, and typed text is not stored (NFR-2).
+9. **AI service:** Google Gemini on the free tier, using the `gemini-3.6-flash` model. All Gemini calls happen on the server, never in the browser. The API key is `GEMINI_API_KEY`, kept in `app/.env.local` locally and in Vercel's environment variables when deployed. It must never use the `NEXT_PUBLIC_` prefix, because that would send it to the browser.
 
 ## Considered and rejected
 
@@ -59,9 +60,9 @@ The service options are fixed in the app: Netflix, Hulu, Disney+, Prime Video, H
 
 ## Open questions
 
-1. Which AI service will provide the suggestions?
-2. How will the API key be kept secret, both locally and on Vercel, so it never reaches the browser or the repo?
-3. Does the chosen AI service keep the text it receives, and does that fit the privacy requirement (NFR-2)?
+1. **Closed:** Which AI service will provide the suggestions? Google Gemini, free tier (Decision 9).
+2. **Closed:** How will the API key be kept secret, both locally and on Vercel, so it never reaches the browser or the repo? It stays in git-ignored `app/.env.local` locally and in Vercel's environment variables when deployed, and is only read on the server (Decision 9).
+3. **Answered:** Does the chosen AI service keep the text it receives, and does that fit the privacy requirement (NFR-2)? The app itself still does not store typed text, so it meets NFR-2 as written. The trade-off is that Google may use free-tier requests and responses to improve its products, and human reviewers may read them, so what users type does leave the app. Google's [terms](https://aistudio.google.com/docs/terms) say not to submit sensitive, confidential, or personal information to the free tier.
 4. What spending or usage limit will keep AI costs within a student budget (NFR-3)?
 5. What makes a suggestion "usable" when counting results (S3-AC6)?
 6. What exact wording should the 500-character message and the AI error message use (S2-AC5, S3-AC5)?

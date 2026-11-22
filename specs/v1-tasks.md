@@ -31,7 +31,7 @@ Task numbers stay the same as the approved plan, so there is no task 2 and the e
 
 ## Real suggestions
 
-- [ ] **14. Write the "usable suggestion" rules** (15 min). S3-AC3, S3-AC6, Decision 11. Check: a fake list with duplicates and bad data shows only the usable titles.
+- [x] **14. Write the "usable suggestion" rules** (15 min). S3-AC3, S3-AC6, Decision 11. Check: a fake list with duplicates and bad data shows only the usable titles.
 - [ ] **15. Create the API route with server-side checks** (25 min). S2-AC3, S2-AC4, S2-AC5. Check: bad requests never reach the AI.
 - [ ] **16. Connect the route to Gemini** (30 min). S3-AC2, S3-AC3. Check: one real request returns titles.
 - [ ] **17. Add the 30-second limit and Gemini failures** (25 min). S3-AC5. Check: a simulated timeout shows the error.

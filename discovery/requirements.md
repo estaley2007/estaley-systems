@@ -52,10 +52,10 @@ journey
 |---|---|---|---|
 | FR-1 | Let the user select the streaming services they have. | Must | Interview 2 (pays for Netflix) |
 | FR-2 | Let the user type what they are in the mood for (genre, plot, mood, or anything else). | Must | Interview 2 (prefers typing) |
-| FR-3 | Show 10 suggestions based on what the user typed. | Must | Interviews 1 and 2 (settle on random picks or rewatches) |
-| FR-4 | Only suggest titles available on the services the user selected. | Should | Assumption, to check in interview 3 |
+| FR-3 | Show 10 suggestions based on what the user typed, sending the selected services to the AI as a preference and warning that availability was not checked. | Must | Interviews 1 and 2 (settle on random picks or rewatches) |
+| FR-4 | Only suggest titles verified as available on the services the user selected. | Should | Assumption, to check in interview 3 |
 | FR-5 | Let several people add what they want in one session. | Should | Interview 1 (family has to agree on one thing) |
-| FR-6 | Include shows as well as movies. | Could | Interviews 1 and 2 (both talked about shows) |
+| FR-6 | Include shows as well as movies. | Must | Interviews 1 and 2 (both talked about shows) |
 | FR-7 | Let users talk for 2 minutes instead of typing. | Won't (this sprint) | Interview 2 (prefers typing) |
 
 ## Non-functional requirements
@@ -72,5 +72,5 @@ Users will actually pick one of the app's suggestions instead of going back to s
 
 ## MVP scope
 
-**In:** FR-1, FR-2, FR-3 (pick services, type what you want, get 10 suggestions).
-**Out:** FR-4 and FR-5 until the basic flow works; FR-6 until I know whether users want shows; FR-7 (voice) because interview 2 preferred typing and it's the hardest part to build.
+**In:** FR-1, FR-2, FR-3, FR-6 (pick services, type what you want, get 10 movie or show suggestions). Selected services go to the AI as a preference, and the app warns that availability was not checked.
+**Out:** FR-4 and FR-5 until the basic flow works; FR-7 (voice) because interview 2 preferred typing and it's the hardest part to build.

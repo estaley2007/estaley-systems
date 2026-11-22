@@ -24,3 +24,4 @@ Tester 1 used the app.
 
 1. **Made: suggested phrases.** Step 2 now shows six clickable phrases under "Need an idea? Try one:". Clicking one adds it to the text box and keeps anything already typed.
 2. **Made: Paramount Plus.** Paramount+ is now the seventh service on step 1, and it is included in the request and the availability warning when selected.
+3. **Made: one-line intro.** Step 1 now starts with "Tell us what you're in the mood for and get 10 movie or show ideas." This addresses the tester needing to be told what the app was for.

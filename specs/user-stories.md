@@ -31,6 +31,7 @@ Acceptance criteria use EARS format (Easy Approach to Requirements Syntax): **WH
 - **S2-AC4 (goes wrong):** WHEN the user submits an empty box or only spaces, THE SYSTEM SHALL NOT request suggestions and SHALL show the message "Tell us what you're in the mood for."
 - **S2-AC5 (goes wrong):** WHEN the user submits more than 500 characters, THE SYSTEM SHALL NOT request suggestions and SHALL tell the user the 500-character limit, keeping their text in the box (NFR-3).
 - **S2-AC6:** WHEN the system shows the text box, THE SYSTEM SHALL show the notice "Don't enter personal information. Your text is sent to Google's AI." on the same screen, before the user submits (NFR-2).
+- **S2-AC7:** WHEN the system shows the text box, THE SYSTEM SHALL show clickable suggested phrases. WHEN the user clicks a phrase, THE SYSTEM SHALL add it to the text box, keep any text already there, and not add a phrase the box already contains (usability test 1).
 
 ## S3: Get 10 suggestions
 

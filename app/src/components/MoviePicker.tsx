@@ -251,6 +251,7 @@ export default function MoviePicker() {
       step={1}
       title="Which services do you have?"
       help="Pick all that apply. No account needed."
+      intro="Tell us what you're in the mood for and get 10 movie or show ideas."
     >
       <ul>
         {SERVICES.map((service) => {

@@ -4,7 +4,7 @@ import { useState } from "react";
 import StepLayout from "@/components/StepLayout";
 import { MAX_MOOD_LENGTH } from "@/lib/mood";
 import { SERVICES } from "@/lib/services";
-import { FAKE_SUGGESTIONS } from "@/lib/suggestions";
+import { getFakeSuggestions, type Suggestion } from "@/lib/suggestions";
 
 export default function MoviePicker() {
   // Kept in browser memory only, so it is gone when the page reloads.
@@ -15,6 +15,8 @@ export default function MoviePicker() {
   const [showEmptyError, setShowEmptyError] = useState(false);
   const [showLimitError, setShowLimitError] = useState(false);
   const isOverLimit = moodText.length > MAX_MOOD_LENGTH;
+  const [isLoading, setIsLoading] = useState(false);
+  const [suggestions, setSuggestions] = useState<Suggestion[]>([]);
 
   function toggleService(service: string) {
     setShowServiceError(false);
@@ -49,7 +51,32 @@ export default function MoviePicker() {
       setShowLimitError(true);
       return;
     }
+    void requestSuggestions();
+  }
+
+  async function requestSuggestions() {
+    setIsLoading(true);
     setStep(3);
+    setSuggestions(await getFakeSuggestions());
+    setIsLoading(false);
+  }
+
+  if (step === 3 && isLoading) {
+    return (
+      <StepLayout
+        step={3}
+        title="Finding ideas…"
+        help="This can take up to 30 seconds."
+      >
+        <div role="status" className="flex items-center gap-3 font-sans text-[15px] text-muted">
+          <span
+            aria-hidden="true"
+            className="size-5 animate-spin rounded-full border-2 border-line border-t-rust motion-reduce:animate-none"
+          />
+          Loading your suggestions
+        </div>
+      </StepLayout>
+    );
   }
 
   if (step === 3) {
@@ -60,7 +87,7 @@ export default function MoviePicker() {
     return (
       <StepLayout
         step={3}
-        title={`Here are ${FAKE_SUGGESTIONS.length} ideas`}
+        title={`Here are ${suggestions.length} ideas`}
         help={`For “${moodText.trim()}”`}
       >
         <p className="mb-[18px] rounded-md bg-[#fdf0c8] px-3.5 py-[11px] font-sans text-sm leading-[1.4] text-[#6e4a07]">
@@ -68,7 +95,7 @@ export default function MoviePicker() {
           available there.
         </p>
         <ol>
-          {FAKE_SUGGESTIONS.map((suggestion, index) => (
+          {suggestions.map((suggestion, index) => (
             <li
               key={suggestion.title}
               className="flex items-baseline gap-3 border-b border-line px-0.5 py-3"

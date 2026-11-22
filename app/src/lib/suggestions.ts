@@ -17,3 +17,9 @@ export const FAKE_SUGGESTIONS: Suggestion[] = [
   { title: "Parks and Recreation", type: "show", releaseYear: 2009 },
   { title: "Enola Holmes", type: "movie", releaseYear: 2020 },
 ];
+
+// Pretends to wait for the AI so the loading state can be seen.
+export async function getFakeSuggestions(): Promise<Suggestion[]> {
+  await new Promise((resolve) => setTimeout(resolve, 1500));
+  return FAKE_SUGGESTIONS;
+}

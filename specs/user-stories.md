@@ -44,7 +44,7 @@ Acceptance criteria use EARS format (Easy Approach to Requirements Syntax): **WH
 - **S3-AC3:** WHEN suggestions are ready, THE SYSTEM SHALL show 10 different titles based on what the user typed, which may be movies or TV shows, each labeled as a movie or show with its title and release year, within 30 seconds of the request (NFR-1, FR-6).
 - **S3-AC4:** WHEN suggestions are shown, THE SYSTEM SHALL state that availability on the user's selected services has not been checked.
 - **S3-AC5 (goes wrong):** WHEN the suggestion service fails or does not respond within 30 seconds, THE SYSTEM SHALL show a plain-language error and a "Try again" button, keeping the user's selected services and typed text.
-- **S3-AC6 (goes wrong):** WHEN fewer than 10 usable suggestions come back, THE SYSTEM SHALL show the ones it has and tell the user how many it found.
+- **S3-AC6 (goes wrong):** WHEN fewer than 10 usable suggestions come back, THE SYSTEM SHALL show the ones it has and tell the user how many it found. WHEN 0 usable suggestions come back, THE SYSTEM SHALL tell the user it found 0 suggestions and return them to the text box with their text kept.
 
 ## Scope decisions
 

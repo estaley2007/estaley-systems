@@ -32,7 +32,7 @@ flowchart TD
     AIOk -->|Yes| Count{"How many usable suggestions?"}
     Count -->|10| Full["Show 10 different titles<br/>Movie or show, title, release year<br/>S3-AC3"]
     Count -->|1 to 9| Partial["Show the titles found and how many<br/>S3-AC6"]
-    Count -->|0| NoResults["Show: found 0 suggestions, keep the text<br/>S3-AC6 plus proposed return path"]
+    Count -->|0| NoResults["Show: found 0 suggestions, keep the text<br/>S3-AC6"]
     NoResults -->|Back to text box| TextBox
 
     Full --> Warning["State that availability was not checked<br/>S3-AC4"]
@@ -54,4 +54,4 @@ flowchart TD
 | More than 500 characters | S2-AC5 | The 500-character limit, with their text kept | Text box |
 | AI fails or takes over 30 seconds | S3-AC5 | Plain-language error and "Try again" | Loading, then a new AI request with the same services and text |
 | 1 to 9 suggestions | S3-AC6 | The titles found and how many | Stays on results, with the availability warning |
-| 0 suggestions | S3-AC6 | A message that 0 suggestions were found | Text box, with their text kept (proposed, because S3-AC6 does not define a next step) |
+| 0 suggestions | S3-AC6 | A message that 0 suggestions were found | Text box, with their text kept |

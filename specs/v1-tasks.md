@@ -24,7 +24,7 @@ Task numbers stay the same as the approved plan, so there is no task 2 and the e
 ## S3: Get 10 suggestions (fake data first)
 
 - [x] **10. Show 10 fake results and the warning** (25 min). S3-AC3, S3-AC4. Check: the list matches mockup A.
-- [ ] **10a. First deploy to Vercel** (30 min). Decision 15. Check: the live URL opens and the flow works with fake results.
+- [x] **10a. First deploy to Vercel** (30 min). Decision 15. Check: the live URL opens and the flow works with fake results.
 - [ ] **11. Add the loading state** (15 min). S3-AC1. Check: the indicator appears during the wait.
 - [ ] **12. Add the error state and Try again** (20 min). S3-AC5. Check: a fake failure keeps the services and text.
 - [ ] **13. Add the 1–9 and 0 result states** (25 min). S3-AC6. Check: fake 4 and fake 0 behave correctly.

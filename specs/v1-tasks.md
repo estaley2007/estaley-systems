@@ -11,7 +11,7 @@ Task numbers stay the same as the approved plan, so there is no task 2 and the e
 
 ## S1: Select my streaming services
 
-- [ ] **4. Show the six services, no sign-in** (15 min). S1-AC1. Check: Netflix is listed.
+- [x] **4. Show the six services, no sign-in** (15 min). S1-AC1. Check: Netflix is listed.
 - [ ] **5. Select and unselect services** (20 min). S1-AC2, S1-AC3. Check: clicking toggles "✓ Selected".
 - [ ] **6. Validate Continue and move to step 2** (20 min). S1-AC4, S2-AC1. Check: error with none selected, advances with one.
 

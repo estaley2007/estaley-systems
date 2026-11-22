@@ -1,0 +1,69 @@
+# V1 spec: Movie night picker
+
+## Intent
+
+Movie night picker is for people who stream movies and shows and lose 10–15 minutes deciding what to watch, such as a parent choosing for the family or a college student watching alone. Its job is to take the services they have and a few words about their mood, then quickly give them 10 movie or show ideas so they can spend their time watching instead of scrolling. Full background: [requirements](../discovery/requirements.md).
+
+## Stories and acceptance criteria
+
+The stories and their acceptance criteria are in [user-stories.md](user-stories.md):
+
+- **S1:** Select my streaming services
+- **S2:** Type what I'm in the mood for
+- **S3:** Get 10 suggestions
+
+## Screens and flow
+
+- **Flow, including errors:** [design/flow.md](../design/flow.md)
+- **Chosen mockup:** [mockup A, step by step](../design/mockups/a-step-by-step.html)
+- **Why it was chosen:** [design/decision.md](../design/decision.md)
+
+V1 has three steps: choose services, describe the mood, and see suggestions. The loading, AI error, and 0-results states are required by the stories but are not drawn in mockup A.
+
+## Data
+
+V1 has no database and no accounts. Everything lives in the browser's memory while the page is open and is gone when the page is closed or reloaded.
+
+| Item | Field | Type | Rules |
+|---|---|---|---|
+| Selection | `selectedServices` | list of text | At least one is required to continue (S1-AC4) |
+| Request | `moodText` | text | Required, 500 characters at most to submit, never saved to a database or application log (S2-AC3 to S2-AC5) |
+| Suggestion | `title` | text | Required; the 10 titles must be different (S3-AC3) |
+| Suggestion | `type` | `movie` or `show` | Required (S3-AC3) |
+| Suggestion | `releaseYear` | number | Required (S3-AC3) |
+
+The service options are fixed in the app: Netflix, Hulu, Disney+, Prime Video, HBO Max, and Apple TV.
+
+## Decisions already made
+
+1. **Stack:** Next.js (TypeScript) with Tailwind, deployed to Vercel.
+2. **Layout:** Mockup A, step by step.
+3. **Availability (FR-4) is out of v1.** Selected services go to the AI as a preference, and the app says availability was not checked.
+4. **TV shows (FR-6) are in v1.**
+5. **Time limit:** Suggestions time out after 30 seconds.
+6. **Length limit:** Typed input is limited to 500 characters.
+7. **Over-limit text:** The text box must not silently cut off text over 500 characters. It must show the limit and keep the text (S2-AC5), so the hard cap in mockup A must not be copied into the app.
+8. **Privacy:** No account is required, and typed text is not stored (NFR-2).
+
+## Considered and rejected
+
+- **Mockup B (all on one screen):** Rejected because the student preferred how mockup A arranged the suggestions and preferred its colors. The student did like seeing everything selected on one page with an "Update suggestions" button.
+- **Mockup C (one at a time):** Rejected because the student did not like its colors. The student did like its simplicity and round buttons.
+- **Filtering by real availability (FR-4):** Rejected for v1 so the basic flow works first. The need is still an assumption to check in interview 3, so the app warns users instead.
+
+## Out of scope for v1
+
+- **FR-4:** Only suggesting titles verified as available on the selected services.
+- **FR-5:** Letting several people add what they want in one session.
+- **FR-7:** Talking instead of typing. Interview 2 preferred typing, and it is the hardest part to build.
+
+## Open questions
+
+1. Which AI service will provide the suggestions?
+2. How will the API key be kept secret, both locally and on Vercel, so it never reaches the browser or the repo?
+3. Does the chosen AI service keep the text it receives, and does that fit the privacy requirement (NFR-2)?
+4. What spending or usage limit will keep AI costs within a student budget (NFR-3)?
+5. What makes a suggestion "usable" when counting results (S3-AC6)?
+6. What exact wording should the 500-character message and the AI error message use (S2-AC5, S3-AC5)?
+7. Should the app remember selected services between visits, or ask every time?
+8. Will users actually pick a suggestion instead of going back to scrolling or rewatching? This is the riskiest assumption in the requirements.

@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mockup A: Step by step</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #f6f1e7; color: #2b2622; font: 17px/1.5 Georgia, "Times New Roman", serif; }
+  .tag { margin: 0; padding: 8px 16px; background: #2b2622; color: #f6f1e7; font: 13px system-ui, sans-serif; text-align: center; }
+  main { max-width: 560px; min-height: 640px; margin: 0 auto; padding: 40px 16px; }
+  .screen { display: none; }
+  .screen:target, main:not(:has(.screen:target)) #services { display: block; }
+  .progress { font: 600 13px system-ui, sans-serif; letter-spacing: .04em; color: #8a4b2a; text-transform: uppercase; }
+  h1 { margin: 6px 0 8px; font-size: 34px; line-height: 1.15; font-weight: 500; }
+  .help { margin: 0 0 24px; color: #655c54; }
+  .service { display: flex; align-items: center; justify-content: space-between; padding: 13px 16px; margin-bottom: 8px; background: #fff; border: 1.5px solid #ddd3c4; border-radius: 8px; font-family: system-ui, sans-serif; cursor: pointer; }
+  .service input { position: absolute; opacity: 0; }
+  .service::after { content: "Add"; color: #8a7f74; font-size: 14px; }
+  .service:has(input:checked) { background: #f7e6da; border-color: #8a4b2a; font-weight: 600; }
+  .service:has(input:checked)::after { content: "✓ Selected"; color: #8a4b2a; }
+  .service:has(input:focus-visible) { outline: 3px solid #8a4b2a; outline-offset: 2px; }
+  .btn { display: block; margin-top: 20px; padding: 14px; background: #8a4b2a; color: #fff; border-radius: 8px; text-align: center; text-decoration: none; font: 600 16px system-ui, sans-serif; }
+  .back { display: inline-block; margin-top: 16px; color: #655c54; font: 14px system-ui, sans-serif; }
+  .error { display: none; margin: 16px 0 0; color: #a3261b; font: 600 15px system-ui, sans-serif; }
+  #services:not(:has(input:checked)) .error { display: block; }
+  #services:not(:has(input:checked)) .btn { opacity: .45; pointer-events: none; }
+  textarea { width: 100%; height: 150px; padding: 14px; border: 1.5px solid #ddd3c4; border-radius: 8px; font: 18px/1.45 Georgia, serif; color: inherit; }
+  .count { margin: 4px 0 0; text-align: right; color: #655c54; font: 13px system-ui, sans-serif; }
+  .warning { padding: 11px 14px; margin-bottom: 18px; background: #fdf0c8; border-radius: 6px; font: 14px/1.4 system-ui, sans-serif; color: #6e4a07; }
+  ol { margin: 0; padding: 0; list-style: none; counter-reset: pick; }
+  li { display: flex; align-items: baseline; gap: 12px; padding: 12px 2px; border-bottom: 1px solid #ddd3c4; counter-increment: pick; }
+  li::before { content: counter(pick); width: 22px; color: #8a4b2a; font: 600 14px system-ui, sans-serif; }
+  li b { flex: 1; font-weight: 500; }
+  li span { color: #655c54; font: 13px system-ui, sans-serif; white-space: nowrap; }
+  .note { padding: 24px 16px 32px; background: #fff; border-top: 3px solid #2b2622; font: 15px/1.55 system-ui, sans-serif; }
+  .note div { max-width: 560px; margin: 0 auto; }
+  .note h2 { margin: 0 0 4px; font-size: 15px; }
+  .note p { margin: 0; }
+</style>
+</head>
+<body>
+<p class="tag">Throwaway mockup A: step by step. Sample data only, nothing is saved or sent.</p>
+<main>
+  <section class="screen" id="services">
+    <div class="progress">Step 1 of 3</div>
+    <h1>Which services do you have?</h1>
+    <p class="help">Pick all that apply. No account needed.</p>
+    <label class="service"><input type="checkbox" checked>Netflix</label>
+    <label class="service"><input type="checkbox" checked>Hulu</label>
+    <label class="service"><input type="checkbox">Disney+</label>
+    <label class="service"><input type="checkbox" checked>Prime Video</label>
+    <label class="service"><input type="checkbox">HBO Max</label>
+    <label class="service"><input type="checkbox">Apple TV</label>
+    <p class="error">Pick at least one service.</p>
+    <a class="btn" href="#mood">Continue</a>
+  </section>
+
+  <section class="screen" id="mood">
+    <div class="progress">Step 2 of 3</div>
+    <h1>What are you in the mood for?</h1>
+    <p class="help">A genre, a plot, a feeling, or anything else.</p>
+    <textarea aria-label="What are you in the mood for?" maxlength="500">Something funny and cozy the whole family can watch. Our kids are 11 and 14, and nothing scary.</textarea>
+    <p class="count">95 / 500</p>
+    <a class="btn" href="#results">Get 10 suggestions</a>
+    <a class="back" href="#services">← Change services</a>
+  </section>
+
+  <section class="screen" id="results">
+    <div class="progress">Step 3 of 3</div>
+    <h1>Here are 10 ideas</h1>
+    <p class="help">For “funny and cozy, the whole family, nothing scary.”</p>
+    <div class="warning">We asked for titles on Netflix, Hulu, and Prime Video, but we have not checked that they are available there.</div>
+    <ol>
+      <li><b>Paddington 2</b><span>Movie · 2017</span></li>
+      <li><b>The Great British Baking Show</b><span>Show · 2010</span></li>
+      <li><b>The Mitchells vs. the Machines</b><span>Movie · 2021</span></li>
+      <li><b>Abbott Elementary</b><span>Show · 2021</span></li>
+      <li><b>School of Rock</b><span>Movie · 2003</span></li>
+      <li><b>Nailed It!</b><span>Show · 2018</span></li>
+      <li><b>The Princess Bride</b><span>Movie · 1987</span></li>
+      <li><b>Hunt for the Wilderpeople</b><span>Movie · 2016</span></li>
+      <li><b>Parks and Recreation</b><span>Show · 2009</span></li>
+      <li><b>Enola Holmes</b><span>Movie · 2020</span></li>
+    </ol>
+    <a class="back" href="#mood">← Try different words</a>
+  </section>
+</main>
+<aside class="note"><div>
+  <h2>What this assumes about the user</h2>
+  <p>This assumes the user may be unsure of the app and is most comfortable answering one simple question at a time. It also assumes they want to scan all 10 titles in one list and make the final choice themselves.</p>
+</div></aside>
+</body>
+</html>

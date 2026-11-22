@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mockup B: One screen</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #eef2f5; color: #17212b; font: 15px/1.45 system-ui, -apple-system, sans-serif; }
+  .tag { margin: 0; padding: 7px 16px; background: #17212b; color: #eef2f5; font-size: 13px; text-align: center; }
+  .layout { display: grid; grid-template-columns: 320px 1fr; min-height: 640px; }
+  .panel { padding: 24px 20px; background: #fff; border-right: 1px solid #d5dde4; }
+  .brand { margin: 0 0 22px; font-size: 18px; font-weight: 700; }
+  h2 { margin: 0 0 8px; font-size: 13px; color: #4c5b69; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+  .chip { padding: 6px 11px; border: 1px solid #b9c5cf; border-radius: 999px; font-size: 14px; cursor: pointer; }
+  .chip input { position: absolute; opacity: 0; }
+  .chip:has(input:checked) { background: #0b6e6e; border-color: #0b6e6e; color: #fff; }
+  .chip:has(input:checked)::before { content: "✓ "; }
+  .chip:has(input:focus-visible) { outline: 3px solid #0b6e6e; outline-offset: 2px; }
+  .error { display: none; margin: 8px 0; color: #b42318; font-weight: 600; }
+  .panel:not(:has(input:checked)) .error { display: block; }
+  .panel:not(:has(input:checked)) .moodbox { display: none; }
+  .moodbox { margin-top: 20px; }
+  textarea { width: 100%; height: 160px; padding: 10px; border: 1px solid #b9c5cf; border-radius: 6px; font: inherit; color: inherit; }
+  .count { margin: 3px 0 12px; text-align: right; color: #5b6976; font-size: 12px; }
+  .btn { width: 100%; padding: 11px; background: #0b6e6e; color: #fff; border: 0; border-radius: 6px; font: 600 15px system-ui, sans-serif; cursor: pointer; }
+  .results { padding: 24px; min-width: 0; }
+  .head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 16px; margin-bottom: 10px; }
+  h1 { margin: 0; font-size: 24px; }
+  .head span { color: #5b6976; font-size: 14px; }
+  .warning { padding: 8px 12px; margin-bottom: 16px; background: #fff4d6; border-left: 3px solid #c58a00; font-size: 13px; color: #65470a; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px; }
+  .card { display: flex; flex-direction: column; justify-content: space-between; min-height: 112px; padding: 13px; background: #fff; border: 1px solid #d5dde4; border-radius: 6px; }
+  .card b { font-size: 16px; line-height: 1.25; }
+  .meta { margin-top: 10px; font-size: 13px; color: #5b6976; }
+  .kind { padding: 1px 6px; margin-right: 5px; border-radius: 3px; background: #dceef0; color: #0a5757; font-size: 12px; font-weight: 600; }
+  .kind.show { background: #e8e3f6; color: #493283; }
+  .note { padding: 22px 24px 30px; background: #fff; border-top: 3px solid #17212b; line-height: 1.55; }
+  .note h3 { margin: 0 0 4px; font-size: 15px; }
+  .note p { max-width: 720px; margin: 0; }
+  @media (max-width: 760px) {
+    .layout { grid-template-columns: 1fr; }
+    .panel { border-right: 0; border-bottom: 1px solid #d5dde4; padding: 20px 16px; }
+    textarea { height: 100px; }
+    .results { padding: 20px 16px; }
+    .grid { grid-template-columns: 1fr 1fr; }
+    .note { padding: 20px 16px 28px; }
+  }
+</style>
+</head>
+<body>
+<p class="tag">Throwaway mockup B: everything on one screen. Sample data only, nothing is saved or sent.</p>
+<div class="layout">
+  <form class="panel">
+    <p class="brand">Movie night picker</p>
+    <h2>Your services</h2>
+    <div class="chips">
+      <label class="chip"><input type="checkbox" checked>Netflix</label>
+      <label class="chip"><input type="checkbox" checked>Hulu</label>
+      <label class="chip"><input type="checkbox">Disney+</label>
+      <label class="chip"><input type="checkbox" checked>Prime Video</label>
+      <label class="chip"><input type="checkbox">HBO Max</label>
+      <label class="chip"><input type="checkbox">Apple TV</label>
+    </div>
+    <p class="error">Pick at least one service.</p>
+    <div class="moodbox">
+      <h2><label for="mood">What are you in the mood for?</label></h2>
+      <textarea id="mood" maxlength="500">A smart mystery with a twist, not too violent. Something I can finish tonight or start as a new show.</textarea>
+      <p class="count">101 / 500</p>
+      <button class="btn" type="button">Update suggestions</button>
+    </div>
+  </form>
+  <main class="results">
+    <div class="head"><h1>10 suggestions</h1><span>6 movies, 4 shows</span></div>
+    <div class="warning">Your services were sent as a preference. We have not checked that these titles are available on them.</div>
+    <div class="grid">
+      <article class="card"><b>Knives Out</b><div class="meta"><span class="kind">Movie</span>2019</div></article>
+      <article class="card"><b>Only Murders in the Building</b><div class="meta"><span class="kind show">Show</span>2021</div></article>
+      <article class="card"><b>Glass Onion</b><div class="meta"><span class="kind">Movie</span>2022</div></article>
+      <article class="card"><b>Poker Face</b><div class="meta"><span class="kind show">Show</span>2023</div></article>
+      <article class="card"><b>Clue</b><div class="meta"><span class="kind">Movie</span>1985</div></article>
+      <article class="card"><b>Death on the Nile</b><div class="meta"><span class="kind">Movie</span>1978</div></article>
+      <article class="card"><b>Broadchurch</b><div class="meta"><span class="kind show">Show</span>2013</div></article>
+      <article class="card"><b>See How They Run</b><div class="meta"><span class="kind">Movie</span>2022</div></article>
+      <article class="card"><b>Sherlock</b><div class="meta"><span class="kind show">Show</span>2010</div></article>
+      <article class="card"><b>Enola Holmes</b><div class="meta"><span class="kind">Movie</span>2020</div></article>
+    </div>
+  </main>
+</div>
+<aside class="note">
+  <h3>What this assumes about the user</h3>
+  <p>This assumes the user is comfortable with a busier screen and wants their services, request, and results visible together. It also assumes they will reword their request a few times, so quick changes matter more than step-by-step guidance.</p>
+</aside>
+</body>
+</html>

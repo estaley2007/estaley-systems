@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import StepLayout from "@/components/StepLayout";
+import { MAX_MOOD_LENGTH } from "@/lib/mood";
 import { SERVICES } from "@/lib/services";
 
 export default function MoviePicker() {
@@ -10,6 +11,8 @@ export default function MoviePicker() {
   const [selectedServices, setSelectedServices] = useState<string[]>([]);
   const [showServiceError, setShowServiceError] = useState(false);
   const [moodText, setMoodText] = useState("");
+  const [showLimitError, setShowLimitError] = useState(false);
+  const isOverLimit = moodText.length > MAX_MOOD_LENGTH;
 
   function toggleService(service: string) {
     setShowServiceError(false);
@@ -28,6 +31,16 @@ export default function MoviePicker() {
     setStep(2);
   }
 
+  function changeMood(text: string) {
+    setMoodText(text);
+    if (text.length <= MAX_MOOD_LENGTH) setShowLimitError(false);
+  }
+
+  function submitMood() {
+    if (isOverLimit) setShowLimitError(true);
+    // Task 9 adds the empty-text check and the request for suggestions.
+  }
+
   if (step === 2) {
     return (
       <StepLayout
@@ -41,9 +54,26 @@ export default function MoviePicker() {
         <textarea
           aria-label="What are you in the mood for?"
           value={moodText}
-          onChange={(event) => setMoodText(event.target.value)}
+          onChange={(event) => changeMood(event.target.value)}
           className="h-[150px] w-full rounded-lg border-[1.5px] border-line bg-white p-3.5 text-[18px] leading-[1.45]"
         />
+        <p
+          className={`mt-1 text-right font-sans text-[13px] ${isOverLimit ? "font-semibold text-[#a3261b]" : "text-muted"}`}
+        >
+          {moodText.length} / {MAX_MOOD_LENGTH}
+        </p>
+        {showLimitError && (
+          <p role="alert" className="mt-4 font-sans text-[15px] font-semibold text-[#a3261b]">
+            Please keep this to {MAX_MOOD_LENGTH} characters. You&apos;re at {moodText.length}.
+          </p>
+        )}
+        <button
+          type="button"
+          onClick={submitMood}
+          className="mt-5 block w-full cursor-pointer rounded-lg bg-rust p-3.5 text-center font-sans text-base font-semibold text-white"
+        >
+          Get 10 suggestions
+        </button>
         <button
           type="button"
           onClick={() => setStep(1)}

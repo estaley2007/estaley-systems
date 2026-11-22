@@ -45,6 +45,12 @@ The service options are fixed in the app: Netflix, Hulu, Disney+, Prime Video, H
 7. **Over-limit text:** The text box must not silently cut off text over 500 characters. It must show the limit and keep the text (S2-AC5), so the hard cap in mockup A must not be copied into the app.
 8. **Privacy:** No account is required, and typed text is not stored (NFR-2).
 9. **AI service:** Google Gemini on the free tier, using the `gemini-3.6-flash` model. All Gemini calls happen on the server, never in the browser. The API key is `GEMINI_API_KEY`, kept in `app/.env.local` locally and in Vercel's environment variables when deployed. It must never use the `NEXT_PUBLIC_` prefix, because that would send it to the browser.
+10. **Usage limit:** The Gemini key stays on a project with billing off (AI Studio shows Free tier), so reaching Google's free limit shows the normal AI error (S3-AC5) instead of costing money (NFR-3).
+11. **Usable suggestion:** A suggestion is usable if it has a non-blank title, a type of `movie` or `show`, a realistic release year, and is not a duplicate. The app asks Gemini for 12 and keeps the first 10 usable ones. V1 does not check that a title is real.
+12. **Message wording:** The over-limit message is "Please keep this to 500 characters. You're at N." with the live count (S2-AC5). The AI error is "We couldn't get suggestions right now. Your choices are still here, so please try again." (S3-AC5).
+13. **Remembering services:** The app asks every time and does not remember services between visits.
+14. **Testing:** V1 has no Vitest or automated tests. The student checks the acceptance criteria by hand after each task.
+15. **Deployment:** The app gets a first Vercel deploy after task 10 so there is a live URL early, and is redeployed at the end. The task list is in [v1-tasks.md](v1-tasks.md).
 
 ## Considered and rejected
 
@@ -63,8 +69,8 @@ The service options are fixed in the app: Netflix, Hulu, Disney+, Prime Video, H
 1. **Closed:** Which AI service will provide the suggestions? Google Gemini, free tier (Decision 9).
 2. **Closed:** How will the API key be kept secret, both locally and on Vercel, so it never reaches the browser or the repo? It stays in git-ignored `app/.env.local` locally and in Vercel's environment variables when deployed, and is only read on the server (Decision 9).
 3. **Answered:** Does the chosen AI service keep the text it receives, and does that fit the privacy requirement (NFR-2)? The app itself still does not store typed text, so it meets NFR-2 as written. The trade-off is that Google may use free-tier requests and responses to improve its products, and human reviewers may read them, so what users type does leave the app. Google's [terms](https://aistudio.google.com/docs/terms) say not to submit sensitive, confidential, or personal information to the free tier.
-4. What spending or usage limit will keep AI costs within a student budget (NFR-3)?
-5. What makes a suggestion "usable" when counting results (S3-AC6)?
-6. What exact wording should the 500-character message and the AI error message use (S2-AC5, S3-AC5)?
-7. Should the app remember selected services between visits, or ask every time?
+4. **Closed:** What spending or usage limit will keep AI costs within a student budget (NFR-3)? Billing stays off for the key (Decision 10).
+5. **Closed:** What makes a suggestion "usable" when counting results (S3-AC6)? See Decision 11.
+6. **Closed:** What exact wording should the 500-character message and the AI error message use (S2-AC5, S3-AC5)? See Decision 12.
+7. **Closed:** Should the app remember selected services between visits, or ask every time? Ask every time (Decision 13).
 8. Will users actually pick a suggestion instead of going back to scrolling or rewatching? This is the riskiest assumption in the requirements.

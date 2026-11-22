@@ -7,7 +7,7 @@ Task numbers stay the same as the approved plan, so there is no task 2 and the e
 ## Setup
 
 - [x] **1. Create the Next.js app, keeping `.env.local`** (20 min). Setup for S1–S3. Check: the starter page opens.
-- [ ] **3. Add mockup A's colors, fonts, and step layout** (25 min). Setup for S1–S3. Check: the page shows "Step 1 of 3".
+- [x] **3. Add mockup A's colors, fonts, and step layout** (25 min). Setup for S1–S3. Check: the page shows "Step 1 of 3".
 
 ## S1: Select my streaming services
 

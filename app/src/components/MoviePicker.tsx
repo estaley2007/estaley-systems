@@ -4,6 +4,7 @@ import { useState } from "react";
 import StepLayout from "@/components/StepLayout";
 import { MAX_MOOD_LENGTH } from "@/lib/mood";
 import { SERVICES } from "@/lib/services";
+import { FAKE_SUGGESTIONS } from "@/lib/suggestions";
 
 export default function MoviePicker() {
   // Kept in browser memory only, so it is gone when the page reloads.
@@ -52,12 +53,39 @@ export default function MoviePicker() {
   }
 
   if (step === 3) {
+    const serviceNames = new Intl.ListFormat("en", { type: "conjunction" }).format(
+      SERVICES.filter((service) => selectedServices.includes(service)),
+    );
+
     return (
       <StepLayout
         step={3}
-        title="Your suggestions"
-        help="Placeholder: Task 10 shows the results here."
+        title={`Here are ${FAKE_SUGGESTIONS.length} ideas`}
+        help={`For “${moodText.trim()}”`}
       >
+        <p className="mb-[18px] rounded-md bg-[#fdf0c8] px-3.5 py-[11px] font-sans text-sm leading-[1.4] text-[#6e4a07]">
+          We asked for titles on {serviceNames}, but we have not checked that they are
+          available there.
+        </p>
+        <ol>
+          {FAKE_SUGGESTIONS.map((suggestion, index) => (
+            <li
+              key={suggestion.title}
+              className="flex items-baseline gap-3 border-b border-line px-0.5 py-3"
+            >
+              <span className="w-[22px] font-sans text-sm font-semibold text-rust">
+                {index + 1}
+              </span>
+              <span className="flex-1 font-medium">{suggestion.title}</span>
+              <span className="font-sans text-[13px] whitespace-nowrap text-muted">
+                {suggestion.type === "movie" ? "Movie" : "Show"} · {suggestion.releaseYear}
+              </span>
+            </li>
+          ))}
+        </ol>
+        <p className="mt-4 font-sans text-[13px] text-muted">
+          These are sample titles for now. Real suggestions are coming soon.
+        </p>
         <button
           type="button"
           onClick={() => setStep(2)}

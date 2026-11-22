@@ -15,7 +15,7 @@ export default function StepLayout({ step, title, help, children }: StepLayoutPr
         Step {step} of 3
       </p>
       <h1 className="mt-1.5 mb-2 text-[34px] leading-[1.15] font-medium">{title}</h1>
-      <p className="mb-6 text-muted">{help}</p>
+      <p className="mb-6 text-muted [overflow-wrap:anywhere]">{help}</p>
       {children}
     </main>
   );

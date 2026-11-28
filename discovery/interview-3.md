@@ -1,7 +1,7 @@
 # Interview 3
 
 - **User role:** College student who watches movies with his partner
-- **Date:** 2026-11-[fill in], just before Thanksgiving break
+- **Date:** 2026-11-20, just before Thanksgiving break
 - **Format:** In person
 
 Ladder marks: **[said]** = opinion or claim, **[did]** = something they actually did, **[paid]** = something they spent money or real time on.

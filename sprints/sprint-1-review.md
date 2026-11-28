@@ -54,7 +54,7 @@
 
 **1. Did you hit the goal? Yes, partly, or no, and why.**
 
-Yes
+Yes it was mostly accomplished.
 
 **2. About how many hours did you spend on this sprint, all in?**
 

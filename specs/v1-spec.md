@@ -56,7 +56,7 @@ The service options are fixed in the app: Netflix, Hulu, Disney+, Prime Video, H
 
 - **Mockup B (all on one screen):** Rejected because the student preferred how mockup A arranged the suggestions and preferred its colors. The student did like seeing everything selected on one page with an "Update suggestions" button.
 - **Mockup C (one at a time):** Rejected because the student did not like its colors. The student did like its simplicity and round buttons.
-- **Filtering by real availability (FR-4):** Rejected for v1 so the basic flow works first. The need is still an assumption to check in interview 3, so the app warns users instead.
+- **Filtering by real availability (FR-4):** Rejected for v1 so the basic flow works first. The need is still an unconfirmed assumption: interview 3 found the couple struggles to find something new they both want, so they rewatch or settle, but did not mention which services titles are on. The app warns users instead.
 
 ## Out of scope for v1
 

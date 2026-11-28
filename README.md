@@ -5,10 +5,10 @@
 *Fill this in during Lab 3 and keep it current. Sprint reviews are read against it. Note what
 changed and why when you revise it.*
 
-- **My user:** who the system is for (a role and an organization, no personal names)
-- **Their problem:** what goes wrong today, in one or two sentences
-- **The system:** what it does for them, in one sentence
-- **Working alone or in a pair:** (if a pair, your partner's name)
+- **My user:** The people who I am building this app for are people who are in groups and are figuring out what movie or tv show to watch.
+- **Their problem:** Their problem is that it's hard for large groups to agree on a movie or tv show. It also takes a long time to scroll between all the platforms avalible and pick just one.
+- **The system:** This system can go through all the platforms a certain group has access to, analyze a pargarph of what mood or genre they're in the mood for and give recommendations.
+- **Working alone or in a pair:** I'm just working alone.
 
 ## Where the work lives
 
@@ -17,9 +17,9 @@ changed and why when you revise it.*
 | Live app | [estaley-systems.vercel.app](https://estaley-systems.vercel.app) |
 | Requirements | [discovery/requirements.md](discovery/requirements.md) |
 | v1 spec | [specs/v1-spec.md](specs/v1-spec.md) |
-| Architecture diagram | [architecture/diagram.md](architecture/diagram.md) |
-| Data model | [architecture/erd.md](architecture/erd.md) |
-| AI feature eval | [specs/ai-eval-results.md](specs/ai-eval-results.md) |
+| Architecture diagram | Coming in a later sprint |
+| Data model | Coming in a later sprint |
+| AI feature eval | Coming in a later sprint |
 
 ## Folders
 

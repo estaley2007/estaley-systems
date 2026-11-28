@@ -2,7 +2,7 @@
 
 ## Problem statement
 
-People who stream movies and shows spend 10–15 minutes deciding what to watch, often several times a week (interviews 1 and 2). When nothing stands out, they settle on something random or rewatch something familiar; both people interviewed ended up on a rewatch (interviews 1 and 2). Choosing is harder in a group, because everyone has to agree on one thing (interview 1). The cost is time spent scrolling instead of watching, and watching something they didn't really choose.
+People who stream movies and shows spend 10–15 minutes deciding what to watch, often several times a week (interviews 1 and 2). When nothing stands out, they settle on something random or rewatch something familiar; all three interviewees ended up rewatching or settling on something that wasn't very good (interviews 1–3). Choosing is harder with more than one person, because everyone has to agree on one thing (interview 1); a couple can almost never find something new they are both in the mood for (interview 3). The cost is time spent scrolling instead of watching, and watching something they didn't really choose.
 
 ## Job to be done
 
@@ -14,6 +14,7 @@ When I'm sitting down to watch something, alone or with my family, I want to qui
 |---|---|---|
 | Primary user | Parent who picks for the family (interview 1) | A short list of options the whole family can agree on |
 | Primary user | College student watching alone (interview 2) | A fast way to find something new instead of rewatching |
+| Primary user | College student watching with a partner (interview 3) | Something good that neither has seen and both are in the mood for |
 | Stakeholder (affected) | Other family members watching together | A say in what gets picked |
 
 **Not for:** People who already know what they want to watch, or who want detailed reviews and ratings before choosing.
@@ -52,9 +53,9 @@ journey
 |---|---|---|---|
 | FR-1 | Let the user select the streaming services they have. | Must | Interview 2 (pays for Netflix) |
 | FR-2 | Let the user type what they are in the mood for (genre, plot, mood, or anything else). | Must | Interview 2 (prefers typing) |
-| FR-3 | Show 10 suggestions based on what the user typed, sending the selected services to the AI as a preference and warning that availability was not checked. | Must | Interviews 1 and 2 (settle on random picks or rewatches) |
-| FR-4 | Only suggest titles verified as available on the services the user selected. | Should | Assumption, to check in interview 3 |
-| FR-5 | Let several people add what they want in one session. | Should | Interview 1 (family has to agree on one thing) |
+| FR-3 | Show 10 suggestions based on what the user typed, sending the selected services to the AI as a preference and warning that availability was not checked. | Must | Interviews 1–3 (settle on random picks or rewatches) |
+| FR-4 | Only suggest titles verified as available on the services the user selected. | Should | Assumption, still unconfirmed: interview 3 found the couple struggles to find something new they both want, so they rewatch or settle, but did not mention which services titles are on |
+| FR-5 | Let several people add what they want in one session. | Should | Interviews 1 and 3 (family, or a couple, has to agree on one thing) |
 | FR-6 | Include shows as well as movies. | Must | Interviews 1 and 2 (both talked about shows) |
 | FR-7 | Let users talk for 2 minutes instead of typing. | Won't (this sprint) | Interview 2 (prefers typing) |
 

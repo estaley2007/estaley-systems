@@ -31,3 +31,6 @@ and deployed, using Claude Code as their main tool. Many students are new to pro
 
 A change is done when the student has seen it work in the running app, the relevant acceptance
 criteria pass, the tests pass (`npm test` in `app/`), and the change is committed with a clear message.
+
+**For v1:** the app has no automated tests (Decision 14 in `specs/v1-spec.md`), so `npm test` does not
+apply yet. Check the acceptance criteria by hand in the running app instead.

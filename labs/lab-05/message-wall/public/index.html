@@ -1,0 +1,228 @@
+<!doctype html>
+<!-- FRONTEND LAYER: the page people see and use in the browser. -->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Digital Message Wall</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        max-width: 640px;
+        margin: 0 auto;
+        padding: 32px 16px;
+        font-family: system-ui, sans-serif;
+        line-height: 1.5;
+        color: #1f2933;
+        background: #f4f6f8;
+      }
+
+      /* Form */
+      label {
+        display: block;
+        margin-bottom: 6px;
+        font-weight: 600;
+      }
+
+      .form-row {
+        display: flex;
+        gap: 8px;
+      }
+
+      input,
+      button {
+        padding: 10px 14px;
+        font: inherit;
+        border-radius: 6px;
+      }
+
+      input {
+        flex: 1;
+        min-width: 0;
+        border: 1px solid #7b8794;
+      }
+
+      button {
+        border: none;
+        color: white;
+        background: #1d4ed8;
+        cursor: pointer;
+      }
+
+      button:hover {
+        background: #1e40af;
+      }
+
+      button:disabled {
+        background: #7b8794;
+        cursor: default;
+      }
+
+      /* Keeps its height when empty, so the list doesn't move when an error
+         appears. */
+      #errorMessage {
+        min-height: 24px;
+        margin: 8px 0;
+        color: #b42318;
+      }
+
+      /* Messages */
+      .message {
+        margin-bottom: 12px;
+        padding: 12px 16px;
+        background: white;
+        border: 1px solid #d9dfe5;
+        border-radius: 6px;
+      }
+
+      .message p {
+        margin: 0;
+        overflow-wrap: anywhere; /* Wrap very long words. */
+      }
+
+      .message time {
+        font-size: 14px;
+        color: #52606d;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Digital Message Wall</h1>
+
+    <form id="messageForm">
+      <label for="messageInput">Your message</label>
+      <div class="form-row">
+        <input type="text" id="messageInput" autocomplete="off" />
+        <button type="submit" id="submitButton">Post</button>
+      </div>
+    </form>
+
+    <!-- role="alert" tells screen readers to read errors aloud. -->
+    <p id="errorMessage" role="alert"></p>
+
+    <!-- The JavaScript below adds the messages here. -->
+    <div id="messageList"></div>
+
+    <script>
+      // Find the parts of the page that the functions below use.
+      const messageForm = document.getElementById("messageForm");
+      const messageInput = document.getElementById("messageInput");
+      const submitButton = document.getElementById("submitButton");
+      const errorMessage = document.getElementById("errorMessage");
+      const messageList = document.getElementById("messageList");
+
+      // Shows an error under the form. Call it with "" to clear the error.
+      function showError(text) {
+        errorMessage.textContent = text;
+      }
+
+      // Turns SQLite's UTC time, such as "2026-01-15 18:30:00", into the
+      // date and time format and time zone used on this computer.
+      function formatTime(createdAt) {
+        // The "T" and "Z" put it in a standard format. "Z" means UTC.
+        return new Date(createdAt.replace(" ", "T") + "Z").toLocaleString();
+      }
+
+      // Replaces the contents of the message list with the given messages.
+      function displayMessages(messages) {
+        // Clear the old list first, so messages don't appear twice.
+        messageList.replaceChildren();
+
+        if (messages.length === 0) {
+          messageList.textContent = "No messages yet. Post the first one!";
+          return;
+        }
+
+        for (const message of messages) {
+          const card = document.createElement("div");
+          card.className = "message";
+
+          // textContent shows the message as plain text, so any HTML in it
+          // won't run. This prevents cross-site scripting (XSS).
+          const text = document.createElement("p");
+          text.textContent = message.content;
+
+          const time = document.createElement("time");
+          time.textContent = formatTime(message.created_at);
+
+          card.append(text, time);
+          messageList.append(card);
+        }
+      }
+
+      // Gets all messages from the backend (GET /messages) and displays them.
+      // Runs when the page opens and after each new message is saved.
+      async function loadMessages() {
+        try {
+          // await waits for the response without freezing the page.
+          const response = await fetch("/messages");
+
+          // fetch doesn't treat codes like 500 as errors, so check for them.
+          // response.ok is true for any code from 200 to 299.
+          if (!response.ok) {
+            throw new Error(`GET /messages returned ${response.status}`);
+          }
+
+          displayMessages(await response.json());
+        } catch (error) {
+          console.error(error);
+          showError("Could not load messages. Is the server running?");
+        }
+      }
+
+      // Runs when the form is submitted. Sends the message to the backend
+      // (POST /messages), then reloads the list without refreshing the page.
+      async function handleSubmit(event) {
+        // Stop the browser from reloading the page, its usual behavior.
+        event.preventDefault();
+        showError("");
+
+        const content = messageInput.value.trim();
+        if (content === "") {
+          showError("Please type a message first.");
+          return;
+        }
+
+        // Turn the button off while sending, so a double click doesn't post
+        // the message twice.
+        submitButton.disabled = true;
+
+        try {
+          const response = await fetch("/messages", {
+            method: "POST",
+            // Tell the server that the body is JSON.
+            headers: { "Content-Type": "application/json" },
+            // Turn the JavaScript object into JSON text.
+            body: JSON.stringify({ content: content }),
+          });
+
+          if (!response.ok) {
+            // Show the error message the backend sent.
+            const result = await response.json();
+            showError(result.error);
+            return; // The text stays in the box so it can be fixed.
+          }
+
+          messageInput.value = "";
+          await loadMessages();
+        } catch (error) {
+          console.error(error);
+          showError("Could not send your message. Is the server running?");
+        } finally {
+          // This always runs, whether or not the message was saved.
+          submitButton.disabled = false;
+          messageInput.focus();
+        }
+      }
+
+      // Run handleSubmit when someone clicks Post or presses Enter.
+      messageForm.addEventListener("submit", handleSubmit);
+
+      // Load the messages when the page opens.
+      loadMessages();
+    </script>
+  </body>
+</html>

@@ -1,0 +1,5 @@
+# Installed packages (recreate them with: npm install)
+node_modules/
+
+# The local database file (the app creates it when it starts)
+messages.db

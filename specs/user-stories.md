@@ -12,10 +12,11 @@ Acceptance criteria use EARS format (Easy Approach to Requirements Syntax): **WH
 
 **Acceptance criteria:**
 
-- **S1-AC1:** WHEN the user opens the app, THE SYSTEM SHALL show a list of streaming services that includes Netflix, with no account or sign-in required (NFR-2).
+- **S1-AC1:** WHEN a user who is not signed in opens the app, THE SYSTEM SHALL require them to sign in before showing the list of streaming services. WHEN a signed-in user opens the app, THE SYSTEM SHALL show a list of streaming services that includes Netflix (NFR-2).
 - **S1-AC2:** WHEN the user selects a service, THE SYSTEM SHALL visibly mark that service as selected.
 - **S1-AC3:** WHEN the user clicks a selected service again, THE SYSTEM SHALL remove it from the selection.
 - **S1-AC4 (goes wrong):** WHEN the user tries to continue with no services selected, THE SYSTEM SHALL keep the user on this step and show the message "Pick at least one service."
+- **S1-AC5:** WHEN a signed-in user with saved services returns to the app, THE SYSTEM SHALL pre-select those services and let the user change them. WHEN the user submits a valid search, THE SYSTEM SHALL save any changes to their selected services (Decision 13).
 
 ## S2: Type what I'm in the mood for
 
@@ -27,10 +28,10 @@ Acceptance criteria use EARS format (Easy Approach to Requirements Syntax): **WH
 
 - **S2-AC1:** WHEN the user has selected at least one service, THE SYSTEM SHALL show a text box asking what they are in the mood for.
 - **S2-AC2:** WHEN the user submits text describing a genre, plot, mood, or anything else, THE SYSTEM SHALL accept it and request suggestions.
-- **S2-AC3:** WHEN the user submits text, THE SYSTEM SHALL NOT save that text to a database or application log (NFR-2).
+- **S2-AC3:** WHEN a signed-in user submits valid text, THE SYSTEM SHALL save the search, including that text, to the database, and SHALL only let each user see their own saved data. THE SYSTEM SHALL NOT write submitted text to an application log (NFR-2).
 - **S2-AC4 (goes wrong):** WHEN the user submits an empty box or only spaces, THE SYSTEM SHALL NOT request suggestions and SHALL show the message "Tell us what you're in the mood for."
 - **S2-AC5 (goes wrong):** WHEN the user submits more than 500 characters, THE SYSTEM SHALL NOT request suggestions and SHALL tell the user the 500-character limit, keeping their text in the box (NFR-3).
-- **S2-AC6:** WHEN the system shows the text box, THE SYSTEM SHALL show the notice "Don't enter personal information. Your text is sent to Google's AI." on the same screen, before the user submits (NFR-2).
+- **S2-AC6:** WHEN the system shows the text box, THE SYSTEM SHALL show the notices "Don't enter personal information. Your text is sent to Google's AI." and "Your searches are saved to your account, including what you type. Other users can't see them." on the same screen, before the user submits (NFR-2).
 - **S2-AC7:** WHEN the system shows the text box, THE SYSTEM SHALL show clickable suggested phrases. WHEN the user clicks a phrase, THE SYSTEM SHALL add it to the text box, keep any text already there, and not add a phrase the box already contains (usability test 1).
 
 ## S3: Get 10 suggestions

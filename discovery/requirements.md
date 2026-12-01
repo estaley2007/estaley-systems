@@ -64,7 +64,7 @@ journey
 | ID | Category (usability, security, performance, privacy, cost) | Requirement | Source |
 |---|---|---|---|
 | NFR-1 | Usability | A user gets suggestions in under 3 minutes from opening the app, faster than the current 10–15. | Interviews 1 and 2 |
-| NFR-2 | Privacy | The app does not require an account or store what users type. | Assumption |
+| NFR-2 | Privacy | Users must sign in. The app saves their searches, including what they type, and each user can only see their own data. | Assumption |
 | NFR-3 | Cost | The app is free for users; any AI API cost stays within a student budget. | Assumption |
 
 ## Riskiest assumption

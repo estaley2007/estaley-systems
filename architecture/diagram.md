@@ -8,7 +8,8 @@ These diagrams are based on [code-base-analysis.md](code-base-analysis.md) and
 - **Solid arrows** show how the app works today.
 - **Dashed arrows** in the second diagram show what's planned for Lab 6.
 - **L** means loading the page, **S** means getting suggestions, **G** means publishing code from
-  GitHub, and **D** means using the planned database. Follow the numbers in order for each letter.
+  GitHub, **A** means the planned sign-in, and **D** means using the planned database. Follow the
+  numbers in order for each letter.
 - Each request and its response has its own arrow. Some arrows show steps inside the app instead,
   such as one function calling another or updating React state.
 
@@ -78,7 +79,8 @@ private setting comes from `app/.env.local`.
 
 **This hasn't been built yet. It's a proposed design.** Supabase is a service that provides a
 **Postgres** database, which stores data in tables. The box called "New database code" stands for
-one or more new files. Their names and the app's new features haven't been decided.
+one or more new files, whose names haven't been decided. **Supabase Auth** is the part of Supabase
+that handles accounts and sign-in.
 
 ```mermaid
 flowchart TB
@@ -99,7 +101,8 @@ flowchart TB
     end
 
     subgraph supabase["PLANNED: Supabase external service"]
-        db[("Postgres database<br/>Approved app data only<br/>No mood text under current rules")]
+        auth["Supabase Auth<br/>Accounts and sign-in"]
+        db[("Postgres database<br/>user_services, searches with mood text, suggestions<br/>Users only see their own data")]
     end
 
     google["Google Gemini API<br/>External AI service"]
@@ -128,60 +131,70 @@ flowchart TB
     ui -->|"S14: Save suggestions in temporary memory"| state
     state -->|"S15: Show the suggestions"| ui
 
-    ui -.->|"D1: Request to save or read approved data"| dbcode
+    ui -.->|"A1: Request to sign in"| auth
+    auth -.->|"A2: Response with sign-in result"| ui
+
+    ui -.->|"D1: Request to save or read the signed-in user's data"| dbcode
     dbsecret -.->|"D2: Provide connection settings on the server"| dbcode
     dbcode -.->|"D3: HTTPS request to save or read data"| db
     db -.->|"D4: Response with data or save result"| dbcode
     dbcode -.->|"D5: Response with data or save result"| ui
 
     classDef planned fill:#fff3cd,stroke:#8a4b2a,color:#2b2622,stroke-dasharray:5 5
-    class dbcode,dbsecret,db planned
+    class dbcode,dbsecret,auth,db planned
 ```
 
 ### What would change?
 
 | Part | Today | Planned for Lab 6 |
 |---|---|---|
-| Page loading | Vercel provides the page and its files | Stays the same, unless the new feature needs saved data when the page opens |
-| Suggestions | The server asks Gemini | Stays the same |
+| Page loading | Vercel provides the page and its files | Vercel still provides them, but users must sign in before they see the services, and their saved services are pre-selected |
+| Suggestions | The server asks Gemini | The server still asks Gemini; the search, any service changes, and the suggestions are also saved |
+| Sign-in | None | Required, using Supabase Auth |
 | React state | Keeps choices and suggestions temporarily | Still used for the open page |
-| Permanent storage | None for user data | Supabase stores only the data chosen for the new feature |
+| Permanent storage | None for user data | Supabase stores each user's services, searches (including mood text), and suggestions |
 | Private settings | Gemini API key | Adds the Supabase connection settings |
 
-Data saved in Supabase wouldn't be erased by reloading the page or clearing the browser. **But
-the app also needs a way to find the right data again.** If that depends on an ID saved in the
-browser, clearing it could stop the user from finding their data, even though it's still in
-Supabase.
+Data saved in Supabase wouldn't be erased by reloading the page or clearing the browser. **Signing
+in lets the app find the right data again.** Each saved row has a `user_id` for its owner. If
+clearing the browser signs the user out, they can sign back in to the same account to get to their
+data.
 
-### Decisions to make before building it
+### Decisions made
 
-1. **What should the app save?** The current requirements and v1 decisions limit the choices:
-   - **Mood text:** saving it would conflict with NFR-2, S2-AC3, and Decision 8. The diagram
-     leaves it out.
-   - **Selected services:** remembering them between visits would change Decision 13. The app
-     would also need a way to recognize a returning user.
-   - **Suggestions the user picks:** the app could save a title without the mood text or an
-     account. This could help test whether people use the suggestions, but would need a new
-     feature. A pick alone wouldn't prove that someone watched the title.
-2. **Will users need accounts?** NFR-2 says the app doesn't require one, so this diagram doesn't
-   include Supabase sign-in. Requiring sign-in for a user's saved data would mean reviewing that
-   requirement. Optional sign-in is another choice.
-3. **How will the app connect to Supabase?**
-   - **Through this app's server (shown above):** this matches how the app uses Gemini and gives
-     the server a place to check requests. It needs new server code.
+1. **What the app saves:** each user's services, their searches (including mood text), and their
+   suggestions, including which ones they pick (NFR-2, S2-AC3, and Decision 8). Typed text still
+   can't go in application logs. Showing reasons and picking suggestions need new app features.
+2. **Accounts:** users must sign in with Supabase Auth before they see the services (S1-AC1).
+3. **Remembered services:** saved services are pre-selected on the next visit, and the user can
+   change them. Changes are saved when the user submits a search (S1-AC5 and Decision 13). The
+   database doesn't track which services were used for each search.
+4. **Privacy notices:** the text box screen will say that text goes to Google's AI and that
+   searches are saved (S2-AC6).
+5. **Access:** each user can only see their own data (NFR-2). **Row Level Security (RLS)** rules,
+   which control which rows each user can read or change, must enforce this.
+
+### Decisions still to make
+
+1. **How will the app connect to Supabase?**
+   - **Through this app's server (shown above for saved data):** this matches how the app uses
+     Gemini and gives the server a place to check requests. It needs new server code.
    - **Directly from the browser:** this can need less server code, but relies on carefully
-     written **Row Level Security (RLS)** rules. These are database rules that control which
-     rows someone can read or change. In this version, D1 to D5 would be replaced by requests and
-     responses between the browser and Supabase.
-4. **Who can read or change the data?** Turn on RLS and write rules for the tables the app uses.
-   A Supabase secret key, or the older `service_role` key, can bypass RLS. It must stay on the
-   server and never use the `NEXT_PUBLIC_` prefix. If the server uses one of these keys, its code
-   must also check what each user is allowed to do.
+     written RLS rules. In this version, D1 to D5 would be replaced by requests and responses
+     between the browser and Supabase.
 
-V1 was planned without a database. **Before building this feature, update the requirements and
-specs with these decisions.** Once the database is built, keep `architecture/schema.sql` (its
-tables) and `architecture/policies.sql` (its access rules) matched to the real database. Then
-update these diagrams to show what was built.
+   The diagram shows sign-in (A1 and A2) going straight to Supabase Auth, but it could also go
+   through the server. With either choice, the app must use the signed-in user's identity when it
+   saves or reads data.
+2. **What should each RLS rule allow?** Decide whether users can add, change, or delete rows in
+   each table. A Supabase secret key, or the older `service_role` key, can bypass RLS. It must
+   stay on the server and never use the `NEXT_PUBLIC_` prefix. If the server uses one of these
+   keys, its code must also check what each user is allowed to do.
+
+The table design is in [erd.md](erd.md), and the SQL to create the tables is in
+[schema.sql](schema.sql). **RLS must be on, with its rules in `architecture/policies.sql`, before
+the app saves real users' data.** Once the database is built, keep both SQL files matched to it.
+Then update these diagrams to show what was built.
 
 ## Checked against DevTools (deployed app)
 

@@ -1,4 +1,5 @@
 import { getGeminiSuggestions } from "@/lib/gemini";
+import { isSignedIn } from "@/lib/requireSignIn";
 import { validateSuggestionRequest } from "@/lib/suggestionRequest";
 
 // Lets Vercel run this route for the full 30-second limit (S3-AC5).
@@ -16,6 +17,11 @@ export async function POST(request: Request) {
   const contentType = request.headers.get("content-type") ?? "";
   if (!contentType.toLowerCase().startsWith("application/json")) {
     return errorResponse("invalid_request", 415);
+  }
+
+  // Only signed-in users can use Gemini through this route (S1-AC1, NFR-3).
+  if (!(await isSignedIn(request))) {
+    return errorResponse("not_signed_in", 401);
   }
 
   if (Number(request.headers.get("content-length")) > MAX_BODY_LENGTH) {

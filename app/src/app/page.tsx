@@ -1,5 +1,5 @@
-import MoviePicker from "@/components/MoviePicker";
+import AuthGate from "@/components/AuthGate";
 
 export default function Home() {
-  return <MoviePicker />;
+  return <AuthGate />;
 }

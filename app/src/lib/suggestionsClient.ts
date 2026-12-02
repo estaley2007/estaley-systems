@@ -1,4 +1,5 @@
 import { getUsableSuggestions, type Suggestion } from "@/lib/suggestions";
+import { supabase } from "@/lib/supabaseClient";
 
 // The full time limit from S3-AC3 and S3-AC5.
 const REQUEST_TIMEOUT_MS = 30_000;
@@ -22,6 +23,11 @@ export async function fetchSuggestions(
   moodText: string,
   selectedServices: string[],
 ): Promise<Suggestion[]> {
+  // The server only answers signed-in users, so send the user's current access token.
+  const { data } = await supabase.auth.getSession();
+  const accessToken = data.session?.access_token;
+  if (!accessToken) throw new Error("The user isn't signed in");
+
   const testMode = getTestMode();
   const url = testMode
     ? `/api/suggestions?fake=${encodeURIComponent(testMode)}`
@@ -29,15 +35,20 @@ export async function fetchSuggestions(
 
   const response = await fetch(url, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${accessToken}`,
+    },
     body: JSON.stringify({ moodText, selectedServices }),
     signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
   });
 
-  if (!response.ok) throw new Error("The suggestion request failed");
+  if (!response.ok) {
+    throw new Error(`The suggestion request failed with status ${response.status}`);
+  }
 
-  const data: unknown = await response.json();
-  const suggestions = (data as { suggestions?: unknown } | null)?.suggestions;
+  const body: unknown = await response.json();
+  const suggestions = (body as { suggestions?: unknown } | null)?.suggestions;
   if (!Array.isArray(suggestions)) throw new Error("The suggestion response was not usable");
 
   return getUsableSuggestions(suggestions);

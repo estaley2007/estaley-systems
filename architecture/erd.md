@@ -1,6 +1,7 @@
 # Entity Relationship Diagram: Movie Night Picker
 
-**This is the planned design. The database hasn't been built yet.** It follows the current
+**Status:** the tables exist in the Supabase dev project with Row Level Security (RLS) on, but the
+app isn't connected yet. This design follows the current
 [requirements](../discovery/requirements.md), [user stories](../specs/user-stories.md), and
 [v1 spec](../specs/v1-spec.md). The SQL to create the tables is in [schema.sql](schema.sql).
 
@@ -151,5 +152,5 @@ the same check.
 
 `user_id` columns don't protect data by themselves. The tables also need **Row Level Security
 (RLS)**, which lets the database control which rows each user can read or change. RLS is needed to
-meet the rule that each user can only see their own data (NFR-2). Those rules will go in
-`policies.sql`.
+meet the rule that each user can only see their own data (NFR-2). The SQL for those rules is in
+[policies.sql](policies.sql).

@@ -77,7 +77,9 @@ private setting comes from `app/.env.local`.
 
 ## 2. Planned for Lab 6: add a Supabase database
 
-**This hasn't been built yet. It's a proposed design.** Supabase is a service that provides a
+**Status:** the tables exist in the Supabase dev project with Row Level Security (RLS) on, but the
+app isn't connected yet. The app's database code and sign-in are still planned. Dashed boxes and
+arrows show parts the app doesn't use yet. Supabase is a service that provides a
 **Postgres** database, which stores data in tables. The box called "New database code" stands for
 one or more new files, whose names haven't been decided. **Supabase Auth** is the part of Supabase
 that handles accounts and sign-in.
@@ -100,7 +102,7 @@ flowchart TB
         dbsecret["PLANNED: Supabase settings<br/>Project URL and key"]
     end
 
-    subgraph supabase["PLANNED: Supabase external service"]
+    subgraph supabase["Supabase dev project: app not connected yet"]
         auth["Supabase Auth<br/>Accounts and sign-in"]
         db[("Postgres database<br/>user_services, searches with mood text, suggestions<br/>Users only see their own data")]
     end
@@ -172,7 +174,8 @@ data.
 4. **Privacy notices:** the text box screen will say that text goes to Google's AI and that
    searches are saved (S2-AC6).
 5. **Access:** each user can only see their own data (NFR-2). **Row Level Security (RLS)** rules,
-   which control which rows each user can read or change, must enforce this.
+   which control which rows each user can read or change, must enforce this. In every table, each
+   signed-in user can select, insert, update, and delete only their own rows.
 
 ### Decisions still to make
 
@@ -186,15 +189,17 @@ data.
    The diagram shows sign-in (A1 and A2) going straight to Supabase Auth, but it could also go
    through the server. With either choice, the app must use the signed-in user's identity when it
    saves or reads data.
-2. **What should each RLS rule allow?** Decide whether users can add, change, or delete rows in
-   each table. A Supabase secret key, or the older `service_role` key, can bypass RLS. It must
-   stay on the server and never use the `NEXT_PUBLIC_` prefix. If the server uses one of these
-   keys, its code must also check what each user is allowed to do.
 
-The table design is in [erd.md](erd.md), and the SQL to create the tables is in
-[schema.sql](schema.sql). **RLS must be on, with its rules in `architecture/policies.sql`, before
-the app saves real users' data.** Once the database is built, keep both SQL files matched to it.
-Then update these diagrams to show what was built.
+   A Supabase secret key, or the older `service_role` key, can bypass RLS. It must stay on the
+   server and never use the `NEXT_PUBLIC_` prefix. If the server uses one of these keys, its code
+   must also check what each user is allowed to do.
+
+The table design is in [erd.md](erd.md). The SQL to create the tables is in
+[schema.sql](schema.sql), the RLS rules are in [policies.sql](policies.sql), and the table
+permissions for signed-in users are in [grants.sql](grants.sql). **The RLS rules must be in place
+and tested before the app saves real users' data.** Keep these three SQL files matched to the
+database. [seed.sql](seed.sql) only adds fake test data, so it doesn't need to match. Once the app
+is connected, update these diagrams to show what was built.
 
 ## Checked against DevTools (deployed app)
 

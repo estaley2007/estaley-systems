@@ -26,7 +26,7 @@ V1 uses a Supabase database with accounts. Users sign in through Supabase Auth. 
 
 > **Notice:** Your searches are saved to your account, including what you type. Other users can't see them.
 
-**Not built yet:** the running app still has no database or sign-in, and its data is gone after a reload.
+**Status:** the tables exist in the Supabase dev project with RLS on, but the app isn't connected yet. The running app still has no sign-in, and its data is gone after a reload.
 
 The table below uses the app's field names. The database uses `service_name`, `mood_text`, and `release_year` for `selectedServices` (one row per service), `moodText`, and `releaseYear`. The database design also includes `reason` and `picked`, which the app doesn't have yet.
 

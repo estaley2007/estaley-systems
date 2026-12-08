@@ -55,7 +55,7 @@ The service options are fixed in the app: Netflix, Hulu, Disney+, Prime Video, H
 11. **Usable suggestion:** A suggestion is usable if it has a non-blank title, a type of `movie` or `show`, a realistic release year, and is not a duplicate. The app asks Gemini for 12 and keeps the first 10 usable ones. V1 does not check that a title is real.
 12. **Message wording:** The over-limit message is "Please keep this to 500 characters. You're at N." with the live count (S2-AC5). The AI error is "We couldn't get suggestions right now. Your choices are still here, so please try again." (S3-AC5).
 13. **Remembering services:** The app saves each signed-in user's services in `user_services` and remembers them between visits. It does not track which services were used for each search.
-14. **Testing:** V1 has no Vitest or automated tests. The student checks the acceptance criteria by hand after each task.
+14. **Testing:** V1 has Vitest tests in `app/`, run with `npm test`. Each test sits next to the code it checks and is named after its story and criterion, such as "S2-AC5: rejects more than 500 characters". They cover the server's input rules and suggestion filtering (S1-AC4, S2-AC2, S2-AC4, S2-AC5, S3-AC3, S3-AC6), not the screens, so the student still checks the acceptance criteria by hand in the running app after each task.
 15. **Deployment:** The app got its first Vercel deploy after task 10 so there was a live URL early. Vercel is connected to the GitHub repo with Root Directory `app`, so every push to `main` updates the live site at <https://estaley-systems.vercel.app>. The task list is in [v1-tasks.md](v1-tasks.md).
 
 ## Considered and rejected

@@ -3,9 +3,18 @@ import "server-only";
 import type { SuggestionRequest } from "@/lib/suggestionRequest";
 import { getUsableSuggestions, type Suggestion } from "@/lib/suggestions";
 
-// Decision 9 in specs/v1-spec.md.
+// Decision 9 in specs/v1-spec.md: try the main model first. If Google says it's busy,
+// try the fallback model once, within the same time limit.
 const GEMINI_MODEL = "gemini-3.6-flash";
-const GEMINI_URL = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent`;
+const FALLBACK_MODEL = "gemini-3.5-flash-lite";
+// 503 means the model is overloaded and 429 means too many requests.
+const BUSY_STATUSES = [429, 503];
+// The main model gets this long, so the fallback still has time before GEMINI_TIMEOUT_MS.
+const MAIN_MODEL_TIMEOUT_MS = 15_000;
+
+function geminiUrl(model: string): string {
+  return `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
+}
 
 // Stops before the 30-second limit so the app still has time to show the error (S3-AC5).
 const GEMINI_TIMEOUT_MS = 28_000;
@@ -115,25 +124,50 @@ export async function getGeminiSuggestions(
     const apiKey = process.env.GEMINI_API_KEY;
     if (!apiKey) throw new Error("Gemini is not configured");
 
-    response = await fetch(GEMINI_URL, {
-      method: "POST",
-      cache: "no-store",
-      signal,
-      headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
-      body: JSON.stringify({
-        systemInstruction: { parts: [{ text: SYSTEM_INSTRUCTION }] },
-        contents: [
-          {
-            role: "user",
-            parts: [{ text: JSON.stringify({ selectedServices, viewerMood: moodText }) }],
-          },
-        ],
-        generationConfig: {
-          responseMimeType: "application/json",
-          responseSchema: RESPONSE_SCHEMA,
+    const body = JSON.stringify({
+      systemInstruction: { parts: [{ text: SYSTEM_INSTRUCTION }] },
+      contents: [
+        {
+          role: "user",
+          parts: [{ text: JSON.stringify({ selectedServices, viewerMood: moodText }) }],
         },
-      }),
+      ],
+      generationConfig: {
+        responseMimeType: "application/json",
+        responseSchema: RESPONSE_SCHEMA,
+      },
     });
+    const askModel = (model: string, modelSignal: AbortSignal) =>
+      fetch(geminiUrl(model), {
+        method: "POST",
+        cache: "no-store",
+        signal: modelSignal,
+        headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
+        body,
+      });
+
+    // The main model stops at 15 seconds or the overall limit, whichever comes first.
+    const mainSignal = AbortSignal.any([signal, AbortSignal.timeout(MAIN_MODEL_TIMEOUT_MS)]);
+    let mainResponse: Response | null = null;
+    let busyReason: string | null = null;
+    try {
+      mainResponse = await askModel(GEMINI_MODEL, mainSignal);
+      if (BUSY_STATUSES.includes(mainResponse.status)) {
+        busyReason = `status ${mainResponse.status}`;
+      }
+    } catch (error) {
+      // Only a main-model timeout gets the fallback. Other errors, and the overall limit, don't.
+      if (signal.aborted || !mainSignal.aborted) throw error;
+      busyReason = "no answer within 15 seconds";
+    }
+
+    if (busyReason || !mainResponse) {
+      // Logs only the models and reason, never the typed text (S2-AC3).
+      console.warn(`${GEMINI_MODEL} gave ${busyReason}, so trying ${FALLBACK_MODEL}.`);
+      response = await askModel(FALLBACK_MODEL, signal);
+    } else {
+      response = mainResponse;
+    }
   }
 
   if (!response.ok) throw new Error(`Gemini returned status ${response.status}`);

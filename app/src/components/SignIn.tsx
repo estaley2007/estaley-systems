@@ -47,7 +47,7 @@ export default function SignIn() {
   return (
     <main className="mx-auto max-w-[560px] px-4 py-10">
       <p className="mb-5 font-sans text-[15px] leading-[1.4] text-ink">
-        Tell us what you&apos;re in the mood for and get 10 movie or show ideas.
+        Can&apos;t decide what to watch? Tell us your mood and get 10 movie or show ideas.
       </p>
       <h1 className="mt-1.5 mb-2 text-[34px] leading-[1.15] font-medium">Sign in</h1>
       <p className="mb-6 text-muted">

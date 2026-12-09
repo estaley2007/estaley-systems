@@ -1,0 +1,33 @@
+# Runs the Vitest tests in app/ on every push and every pull request (Decision 14 in specs/v1-spec.md).
+name: Tests
+
+on:
+  push:
+  pull_request:
+
+# Only needs to read the code.
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - name: Get the code
+        uses: actions/checkout@v7
+
+      - name: Install Node (same major version used locally)
+        uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+
+      - name: Install dependencies (exact versions from package-lock.json)
+        run: npm ci
+
+      - name: Run tests
+        run: npm test

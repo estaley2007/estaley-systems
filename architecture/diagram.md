@@ -6,7 +6,7 @@ These diagrams are based on [code-base-analysis.md](code-base-analysis.md) and
 **How to read them:**
 
 - **Solid arrows** show how the app works today.
-- **Dashed arrows** in the second diagram show what's planned for Lab 6.
+- **Dashed arrows** in the second diagram show what was planned in Lab 6. Those parts are now built.
 - **L** means loading the page, **S** means getting suggestions, **G** means publishing code from
   GitHub, **A** means the planned sign-in, and **D** means using the planned database. Follow the
   numbers in order for each letter.
@@ -75,11 +75,12 @@ flowchart TB
 When the app runs on your own computer, the Next.js development server replaces Vercel. The
 private setting comes from `app/.env.local`.
 
-## 2. Planned for Lab 6: add a Supabase database
+## 2. Added in Lab 6: the Supabase database and sign-in
 
-**Status:** the tables exist in the Supabase dev project with Row Level Security (RLS) on, but the
-app isn't connected yet. The app's database code and sign-in are still planned. Dashed boxes and
-arrows show parts the app doesn't use yet. Supabase is a service that provides a
+**Status (updated for Sprint 2):** this was drawn as the Lab 6 plan, and it is now built. The app
+signs users in with Supabase Auth and saves their data in tables with Row Level Security (RLS) on.
+The dashed boxes and arrows were the planned parts; they now exist. "New database code" became
+`app/src/lib/savedData.ts` and `app/src/lib/supabaseClient.ts`. Supabase is a service that provides a
 **Postgres** database, which stores data in tables. The box called "New database code" stands for
 one or more new files, whose names haven't been decided. **Supabase Auth** is the part of Supabase
 that handles accounts and sign-in.

@@ -1,7 +1,8 @@
 # Entity Relationship Diagram: Movie Night Picker
 
-**Status:** the tables exist in the Supabase dev project with Row Level Security (RLS) on, but the
-app isn't connected yet. This design follows the current
+**Status:** the tables exist in Supabase with Row Level Security (RLS) on every table, and the app
+is connected: users sign in with Supabase Auth and their services, searches, and suggestions are
+saved (`app/src/lib/savedData.ts`). This design follows the current
 [requirements](../discovery/requirements.md), [user stories](../specs/user-stories.md), and
 [v1 spec](../specs/v1-spec.md). The SQL to create the tables is in [schema.sql](schema.sql).
 

@@ -17,9 +17,12 @@ changed and why when you revise it.*
 | Live app | [estaley-systems.vercel.app](https://estaley-systems.vercel.app) |
 | Requirements | [discovery/requirements.md](discovery/requirements.md) |
 | v1 spec | [specs/v1-spec.md](specs/v1-spec.md) |
-| Architecture diagram | Coming in a later sprint |
-| Data model | Coming in a later sprint |
-| AI feature eval | Coming in a later sprint |
+| Architecture diagram | [architecture/diagram.md](architecture/diagram.md) |
+| Data model (ERD, schema, RLS policies) | [architecture/erd.md](architecture/erd.md), [schema.sql](architecture/schema.sql), [policies.sql](architecture/policies.sql) |
+| AI feature spec and eval | [specs/ai-feature.md](specs/ai-feature.md), [specs/ai-eval.csv](specs/ai-eval.csv), [specs/ai-eval-results.md](specs/ai-eval-results.md) |
+| Weather feature spec | [specs/weather.md](specs/weather.md) |
+| Automated tests (run on every push) | [.github/workflows/test.yml](.github/workflows/test.yml) |
+| Sprint 2 review | [sprints/sprint-2-review.md](sprints/sprint-2-review.md) |
 
 ## Folders
 

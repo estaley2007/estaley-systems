@@ -48,7 +48,16 @@ export async function POST(request: Request) {
         : null;
     const suggestions = await getGeminiSuggestions(result.value, testMode);
     return Response.json({ suggestions });
-  } catch {
+  } catch (error) {
+    // Logs why Gemini failed, such as "Gemini returned status 503", never the typed text (S2-AC3).
+    // A JSON error can quote Gemini's answer, so only its type is logged.
+    const reason =
+      error instanceof SyntaxError
+        ? "Gemini's answer wasn't valid JSON"
+        : error instanceof Error
+          ? error.message
+          : "unknown error";
+    console.warn(`Suggestions failed: ${reason}`);
     return errorResponse("ai_failed", 502);
   }
 }
